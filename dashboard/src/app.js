@@ -192,6 +192,16 @@
     // The high school team's own drills (added 17 Nov 2026), filmed in Shoot 4.
     { band: "nextxi", title: "Four zones Drill", why: "The high school team's drill. Get it to your team in the other zone; the defenders work on pressure, cover and balance.", topics: ["Team shape", "Defending", "Passing & receiving"] },
     { band: "nextxi", title: "Three teams: don't give up the split", why: "The high school team's drill. Two teams keep it, and every split pass counts against the defenders. Most points loses.", topics: ["Defending", "Team shape", "Possession"] },
+
+    // First touch, scanning and 1v1 defending (added 29 Nov 2026), filmed in Shoot 6.
+    { band: "all", title: "Scan before you receive", why: "Head on a swivel. A color goes up behind the receiver and they call it before the ball arrives, so the look happens early.", topics: ["Passing & receiving", "Possession", "First touch"] },
+    { band: "academy", title: "First touch into space", why: "The first touch takes the ball away from pressure and out in front, never under the feet. The L-to-circle drill.", topics: ["First touch", "Passing & receiving"] },
+    { band: "academy", title: "Two touches: control, then pass", why: "A quick, clean two touch beats one touch. Set it, play it. Gate passing, then a rondo.", topics: ["Passing & receiving", "First touch"] },
+    { band: "academy", title: "Receive on the half turn", why: "Side-on, scan, take it on the back foot and face forward in one touch. Then with a defender behind.", topics: ["First touch", "Passing & receiving"] },
+    { band: "academy", title: "Man on your back: shield, turn or set", why: "Scan to read the defender, then shield, turn away from them, or set it back. Three players, live.", topics: ["First touch", "1v1 / moves", "Passing & receiving"] },
+    { band: "academy", title: "1v1 defending: step, force, body", level: "1 on 1 Defense", why: "Close fast, slow down, get side-on and force them one way. Stay on your feet and stay goal side.", topics: ["Defending", "1v1 / moves"] },
+    { band: "academy", title: "When to get tight, when to give space", level: "Defense Level 3", why: "Ball near your player: get tight. Ball far: give space, tuck in and read the next pass. A 3v3 with a bonus for interceptions.", topics: ["Defending", "Tactics"] },
+    { band: "nextxi", title: "Don't let them turn: force the negative pass", level: "Defense Level 3", why: "Tight on their back while the pass travels, don't dive in. If they can't turn, the only pass left is backward.", topics: ["Defending", "1v1 / moves", "Tactics"] },
   ];
 
   function planFor(lib, band) { return lib.plan.filter(function (p) { return p.band === band && !(lib.spots && spotOf(p)); }); }
