@@ -52,7 +52,11 @@ blocks = [
 
 idea_html = "".join(f'<div class="idea"><b>{e(t)}</b><span>{e(m)}</span></div>' for t, m in idea)
 cue_html = "".join(f'<div class="cue"><b>{e(r[0])}</b><span>{e(r[1])}</span></div>' for r in cues)
-lvl_html = "".join(f"<tr><th>{e(r[0])}</th><td>{e(r[1])}</td><td>{e(r[2])}</td></tr>" for r in levels)
+# The card has room only for each level's name, its first sentence; the full
+# explanation is in the guide. A row with no offense (1 on 1 defense, every
+# level) would push the footer off the page, so it rides on the heading line.
+lvl_html = "".join(f"<tr><th>{e(r[0])}</th><td>{e(first(r[1]))}</td><td>{e(first(r[2]))}</td></tr>" for r in levels if r[1])
+lvl_note = " ".join(f'<span class="lvl-note"><b>{e(r[0])}:</b> {e(first(r[2], 2))}</span>' for r in levels if not r[1])
 
 page = f"""<!DOCTYPE html>
 <html lang="en">
@@ -85,6 +89,8 @@ page = f"""<!DOCTYPE html>
   th,td{{text-align:left;vertical-align:top;padding:1px 4px;border-top:1px solid var(--line)}}
   thead th{{border:0;font-size:6.4pt;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}}
   tbody th{{color:var(--blue);white-space:nowrap}}
+  .lvl-note{{margin-left:.12in;font-size:7.05pt;font-weight:400;letter-spacing:0;text-transform:none;color:var(--ink-2)}}
+  .lvl-note b{{color:var(--blue);font-weight:800}}
   .cols{{columns:3;column-gap:.16in;flex:1}}
   .blk{{break-inside:avoid;margin:0 0 .08in}}
   .blk ul{{list-style:none;margin:0;padding:0}}
@@ -104,7 +110,7 @@ page = f"""<!DOCTYPE html>
     <div class="card"><h2>The one idea</h2>{idea_html}</div>
     <div class="card"><h2>Say these: cues by age</h2>{cue_html}</div>
   </div>
-  <div class="card"><h2>The tactics levels</h2><table><thead><tr><th></th><th>Offense</th><th>Defense</th></tr></thead><tbody>{lvl_html}</tbody></table></div>
+  <div class="card"><h2>The tactics levels {lvl_note}</h2><table><thead><tr><th></th><th>Offense</th><th>Defense</th></tr></thead><tbody>{lvl_html}</tbody></table></div>
   <div class="cols">{"".join(blocks)}</div>
   <footer class="foot"><span><b>LB Soccer / the Eagles</b> · Grassroot K–2 · Rising 3–5 · Next XI 6–8 · the full guide is in the dashboard's Training library</span><span>Teams move up a level by readiness, not grade.</span></footer>
 </div>

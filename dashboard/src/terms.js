@@ -221,18 +221,23 @@ window.LB_TERMS = {
    "rows": [
     [
      "Level 1",
-     "Spread out. The ball moves faster than players.",
-     "Everyone plays defense."
+     "Spread out. When we win it, everyone gets wide and finds their own space. The ball moves faster than players.",
+     "Everyone plays defense. When we lose it, the nearest player pressures and the rest get compact."
     ],
     [
      "Level 2",
-     "Be an option. Support the player on the ball.",
-     "Pressure, cover, balance."
+     "Be an option. Positionless soccer: whoever is nearest supports, so the player on the ball always has two passes.",
+     "Pressure, cover, balance. Keep +1 on defense and defend the middle together."
     ],
     [
      "Level 3",
-     "Transition shape: what we do when we win it.",
-     "Defensive shape and marking in depth."
+     "Transition shape. Get creative. Look forward, get wide quick, use our patterns, then take players on.",
+     "Defensive shape and marking in depth. Ball near your player: get tight and don't let them turn. Ball far away: give space and read the next pass."
+    ],
+    [
+     "Every level",
+     "",
+     "1 on 1 defense. Step, force, body: close fast, slow down, get side-on and force them one way. Stay goal side."
     ]
    ]
   },
