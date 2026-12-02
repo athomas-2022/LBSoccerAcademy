@@ -179,7 +179,6 @@
     { band: "nextxi", title: "3 Zone Drill", why: "The high school team's drill. Keep it in your zone, then pass it over the river to the team at the far end.", topics: ["Possession", "Passing & receiving", "Team shape"] },
     { band: "academy", title: "2 Zone Drill", why: "The high school team's drill. Eight passes in a row is a point while defenders come over from the other zone.", topics: ["Possession", "Passing & receiving", "Defending"] },
     { band: "academy", title: "Bank", why: "The high school team's drill. Every pass is a point, but you only keep them once you call \"Bank!\"", topics: ["Possession", "Passing & receiving", "Fun & games"] },
-    { band: "nextxi", title: "Three teams: two keep it, one defends", why: "The high school team's version: two teams keep it together and the defending team changes on the whistle.", topics: ["Possession", "Passing & receiving", "Defending"] },
     { band: "nextxi", title: "Switch the attack: wide pugs", why: "The high school team's drill. Each team attacks two small goals on its own wing, so the ball has to move to that side.", topics: ["Possession", "Team shape", "Tactics"] },
     { band: "grassroot", title: "3v3 to tiny goals", why: "The K–2 game: three a side, two tiny goals at each end, no goalies, lots of goals.", topics: ["Small-sided games", "Dribbling"] },
     { band: "academy", title: "3v3 or more - four-goal game", why: "Two goals to attack, two to defend. Teaches heads up and finding the open side.", topics: ["Small-sided games", "1v1 / moves"] },
@@ -191,7 +190,6 @@
     { band: "academy", title: "Get wide, get compact: the shape-shift game", why: "Coach calls \"Ours!\" or \"Theirs!\" and the team spreads out or squeezes in.", topics: ["Team shape", "Tactics", "Fun & games"] },
     { band: "nextxi", title: "Build-out shapes from goal kicks", why: "Three goal-kick shapes with one name each, so every Next XI team builds the same way.", topics: ["Team shape", "Goalkeeping", "Set pieces"] },
     // The high school team's own drills (added 17 Nov 2026), filmed in Shoot 4.
-    { band: "nextxi", title: "Four zones Drill", why: "The high school team's drill. Get it to your team in the other zone; the defenders work on pressure, cover and balance.", topics: ["Team shape", "Defending", "Passing & receiving"] },
     { band: "nextxi", title: "Three teams: don't give up the split", why: "The high school team's drill. Two teams keep it, and every split pass counts against the defenders. Most points loses.", topics: ["Defending", "Team shape", "Possession"] },
 
     // First touch, scanning and 1v1 defending (added 29 Nov 2026), filmed in Shoot 6.
