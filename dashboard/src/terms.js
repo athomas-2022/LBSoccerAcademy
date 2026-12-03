@@ -79,6 +79,16 @@ window.LB_TERMS = {
      "Forward, square, forward",
      "Forward, then sideways to a teammate, then forward again from the new angle.",
      "The straight pass through is blocked."
+    ],
+    [
+     "Split",
+     "Pass the ball through the gap between two defenders to a teammate on the other side.",
+     "Two defenders leave a gap between them."
+    ],
+    [
+     "Break a line",
+     "Get the ball past a line of defenders, with a pass or a dribble, so we face their goal with fewer players in front of us.",
+     "A defender steps out of their line, or a gap opens in it."
     ]
    ]
   },
