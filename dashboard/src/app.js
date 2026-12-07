@@ -143,7 +143,7 @@
     { band: "all", title: "Warmup step 5: crossing and finishing", why: "Serve from wide, attack near post and far post. Finish with the feet; no headers until U15.", topics: ["Warmups", "Shooting & finishing"] },
     { band: "all", title: "Warmup step 6: shooting", why: "End on shots so the keepers are warm and every player leaves the warmup having scored.", topics: ["Warmups", "Shooting & finishing"] },
     { band: "all", title: "Coaching reminders", why: "Encourage, never complain — especially to refs — and ask your parents to do the same.", topics: ["Coaching basics"] },
-    { band: "all", title: "The Standard — the six non-negotiables on video", why: "Touches, Brave, Play, Fun, System, every kid known by name. The rules every affiliated coach carries.", topics: ["Coaching basics"] },
+    { band: "all", title: "The Standard — the six non-negotiables on video", why: "Touches, Brave, Play, Fun, System, Passion. The rules every affiliated coach carries.", topics: ["Coaching basics"] },
     { band: "all", title: "Communication and intensity — what it looks like", why: "The house rule is abstract until someone sees a session run at game speed with players talking.", topics: ["Coaching basics"] },
 
     // Age-group overviews (added 24 Nov 2026): on camera in Shoot 1, one per band.
@@ -288,7 +288,7 @@
   var STARTER_RESOURCES = [
     { title: "The Eagles Way — full curriculum", type: "guide", url: EWAY_URL, ages: ["all"], topics: ["Coaching basics", "Session plans"], duration: "", desc: "The complete K–8 coaching curriculum: the Standard, the session shape, and what to teach by age band.", note: "Starter" },
     { title: "LB Soccer: Common Terms", type: "guide", url: TERMS_URL, ages: ["all"], topics: ["Coaching basics"], duration: "", desc: "One vocabulary for every Eagles coach and player.", note: "Starter" },
-    { title: "The Standard — six non-negotiables", type: "guide", url: EWAY_URL, ages: ["all"], topics: ["Coaching basics"], duration: "", desc: "Touches · Brave · Play · Fun · System · every kid known by name — the rules every affiliated coach carries.", note: "Starter" },
+    { title: "The Standard — six non-negotiables", type: "guide", url: EWAY_URL, ages: ["all"], topics: ["Coaching basics"], duration: "", desc: "Touches · Brave · Play · Fun · System · Passion — the rules every affiliated coach carries.", note: "Starter" },
     { title: "The Eagles session shape (4 beats)", type: "plan", url: EWAY_URL, ages: ["all"], topics: ["Session plans", "Warmups"], duration: "", desc: "Arrival ball-mastery → skill of the day → small-sided games → free scrimmage. The repeatable template for any age.", note: "Starter" },
     { title: "Grassroot K–2 — sample session", type: "plan", url: EWAY_URL, ages: ["grassroot"], topics: ["Dribbling", "Fun & games", "Session plans"], duration: "", desc: "Traffic & turns: dribble a maze, freeze, change direction, then swarm-of-tiny-goals 1v1s. Fun is the curriculum.", note: "Starter" },
     { title: "Rising Eagles 3–5 — sample session", type: "plan", url: EWAY_URL, ages: ["academy"], topics: ["1v1 / moves", "Small-sided games", "Session plans"], duration: "", desc: "Take them on: warm up a 1v1 move, rep vs a passive then live defender, then 2v2 with a bonus point for beating your player.", note: "Starter" },

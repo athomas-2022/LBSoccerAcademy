@@ -523,7 +523,7 @@ window.LB_TERMS = {
     ],
     [
      "The Standard",
-     "Six non-negotiables every coach carries: Touches, Brave, Play, Fun, System, and every kid known by name."
+     "Six non-negotiables every coach carries: Touches, Brave, Play, Fun, System, and Passion."
     ],
     [
      "The four beats",
