@@ -145,7 +145,7 @@
     { band: "all", title: "Start here: why we're here and what to watch first", why: "Watch this first. Why LB Soccer trains coaches, and the order to watch: the Standard, Coaching reminders, your age-group overview, then the Common Terms guide.", topics: ["Coaching basics"] },
     { band: "all", title: "Coaching reminders", why: "Encourage, never complain — especially to refs — ask your parents to do the same, and in games, let them play.", topics: ["Coaching basics"] },
     { band: "all", title: "The Standard — the six non-negotiables on video", why: "Touches, Brave, Play, Fun, System, Passion. The rules every affiliated coach carries.", topics: ["Coaching basics"] },
-    { band: "all", title: "Communication and intensity — what it looks like", why: "The house rule is abstract until someone sees a session run at game speed with players talking.", topics: ["Coaching basics"] },
+    { band: "all", title: "Communication and intensity — what it looks like", why: "On camera, about 60 seconds. Players talk on every pass, every rep is at game speed, and the coach keeps it short and clear.", topics: ["Coaching basics"] },
 
     // Age-group overviews (added 24 Nov 2026): on camera in Shoot 1, one per band.
     { band: "grassroot", title: "Grassroot overview — coaching K–2", why: "What this age is about in two minutes: fun is the curriculum, what good looks like, the four things to teach and the three cues.", topics: ["Coaching basics"] },
