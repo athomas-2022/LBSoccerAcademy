@@ -142,7 +142,7 @@
     { band: "all", title: "Warmup step 4: possession, small then large", why: "Start in a tight grid, then open it up. Keep it, get wide, find the extra player.", topics: ["Warmups", "Possession"] },
     { band: "all", title: "Warmup step 5: crossing and finishing", why: "Serve from wide, attack near post and far post. Finish with the feet; no headers until U15.", topics: ["Warmups", "Shooting & finishing"] },
     { band: "all", title: "Warmup step 6: shooting", why: "End on shots so the keepers are warm and every player leaves the warmup having scored.", topics: ["Warmups", "Shooting & finishing"] },
-    { band: "all", title: "Coaching reminders", why: "Encourage, never complain — especially to refs — and ask your parents to do the same.", topics: ["Coaching basics"] },
+    { band: "all", title: "Coaching reminders", why: "Encourage, never complain — especially to refs — ask your parents to do the same, and in games, let them play.", topics: ["Coaching basics"] },
     { band: "all", title: "The Standard — the six non-negotiables on video", why: "Touches, Brave, Play, Fun, System, Passion. The rules every affiliated coach carries.", topics: ["Coaching basics"] },
     { band: "all", title: "Communication and intensity — what it looks like", why: "The house rule is abstract until someone sees a session run at game speed with players talking.", topics: ["Coaching basics"] },
 
