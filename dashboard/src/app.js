@@ -338,11 +338,15 @@
     try { on ? sessionStorage.setItem("lbsa.preview", "1") : sessionStorage.removeItem("lbsa.preview"); } catch (e) {}
     renderIdentity(); renderTopbar(); renderView();
   }
+  // Demo mode never talks to the server: calls just stay pending, so no
+  // "couldn’t reach" banners and nothing is written.
   function apiGet(extra) {
+    if (DEMO) return new Promise(function () {});
     var url = SIGNUPS_URL + "?token=" + encodeURIComponent(authToken()) + (extra || "");
     return fetch(url, { method: "GET" }).then(function (r) { return r.json(); });
   }
   function apiPost(body) {
+    if (DEMO) return new Promise(function () {});
     body = body || {}; body.token = authToken();
     return fetch(SIGNUPS_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify(body) });
@@ -399,7 +403,52 @@
     if (document.visibilityState === "visible" && AUTH.ready && AUTH.token && tokenMsLeft(AUTH.token) < 5 * 60000) quietSignIn();
   });
 
+  // ---- Local demo mode ---------------------------------------------
+  // On this computer only (localhost / 127.0.0.1), ?demo=owner or ?demo=coach
+  // opens the dashboard with sample coaches, events and library items and no
+  // sign-in, so every view can be screenshot-checked before a push. Nothing is
+  // fetched or saved, and the live site ignores the flag entirely.
+  var DEMO = (function () {
+    var local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+    var m = location.search.match(/[?&]demo=(owner|coach)(?:&|$)/);
+    return local && m ? m[1] : "";
+  })();
+  function demoState() {
+    var d = blank(), td = new Date();
+    var day = function (n) { var x = new Date(td); x.setDate(x.getDate() + n);
+      return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); };
+    d.athletes = JSON.parse(JSON.stringify(LB.SAMPLE.athletes));
+    d.phasesDone = [1, 2, 3, 4];
+    d.events = [
+      { id: "demo-ev1", title: "Preseason coach clinic", date: day(12), start: "18:30", location: "LB High School turf", tier: "", note: "Bring a ball and a whistle." },
+      { id: "demo-ev2", title: "Play with the Eagles showcase", date: day(26), start: "10:00", location: "LB stadium", tier: "grassroot", note: "" },
+      { id: "demo-ev3", title: "Winter futsal clinic", date: day(-9), start: "19:00", location: "LB fieldhouse", tier: "academy", note: "" }
+    ];
+    var team = function (id, name, level, age, aff, coach, roster) {
+      return { id: id, name: name, level: level, program: "Coed", ageGroup: age, affiliation: aff, clinic: "",
+        coaches: [{ name: coach, email: "", phone: "" }], coach: coach, coachEmail: "", coachPhone: "",
+        players: parseRoster(roster.join(String.fromCharCode(10))), note: "", updated: day(-3) };
+    };
+    d.teams = [
+      team("demo-t1", "LB Rec 2nd grade", "Rec", "U8", "affiliated", "Sample Coach A", ["Mateo Alvarez, 1", "Ava Bishop, 2", "Harper Lang, 1", "Mia Jenkins, 2"]),
+      team("demo-t2", "Findlay FC Blue", "Travel", "U11", "invited", "Sample Coach B", ["Sofia Delgado, 4", "Lucas Keller, 4", "Emma Fischer, 5"]),
+      team("demo-t3", "LB Middle School", "School", "U14", "prospect", "Sample Coach C", ["Olivia Hughes, 7", "Ethan Ito, 8", "Zoe Parker, 8"])
+    ];
+    d.resources = STARTER_RESOURCES.concat(STARTER_LAWS).map(function (r, i) {
+      return Object.assign({ id: "demo-r" + i, added: day(-i) }, r, STARTER_LAWS.indexOf(r) > -1 ? { category: "laws" } : {});
+    });
+    d.seeded = true;
+    return d;
+  }
+
   function initAuth() {
+    if (DEMO) {
+      state = demoState(); save = function () {};
+      AUTH.enabled = DEMO === "coach"; AUTH.owner = false; AUTH.ready = true;
+      AUTH.email = DEMO === "coach" ? "coach@example.com" : ""; AUTH.name = "Demo " + DEMO;
+      hideGate(); renderTopbar(); renderView(); toast("Demo mode — sample data, nothing saved.");
+      return;
+    }
     if (!AUTH.enabled) { hideGate(); AUTH.ready = true; runBootSyncs(); return; }  // gate not configured yet
     showGate(); gateMsg("Checking sign-in…");
     var stored = storedToken();
@@ -617,8 +666,9 @@
     var slot = $("#topActions"); slot.innerHTML = "";
     if (!canEdit()) {
       // View-only coaches get read-only actions only.
-      slot.innerHTML = '<span class="viewonly-pill">View only</span>' +
-        (ui.view === "schedule" && CALENDAR_ID ? '<a class="btn btn--ghost" href="' + calSubscribeUrl() + '" target="_blank" rel="noopener">Open shared calendar</a>' : "");
+      // No "View only" pill: coaches never see edit controls anyway, and an
+      // owner previewing has the preview bar.
+      slot.innerHTML = (ui.view === "schedule" && CALENDAR_ID ? '<a class="btn btn--ghost" href="' + calSubscribeUrl() + '" target="_blank" rel="noopener">Open shared calendar</a>' : "");
       return;
     }
     if (ui.view === "overview") {
@@ -727,12 +777,6 @@
         state.teams.length ? affiliated + " of " + state.teams.length + " affiliated" : "none added yet") +
       '</ul>';
 
-    var standard =
-      '<section class="hub-standard">' +
-        '<b>Communication and intensity — in everything.</b> ' +
-        'However you run it, it gets run those two ways: players talking, coaches cueing short and clear, ' +
-        'and every rep at game speed. We don’t walk through drills — we compete through them.' +
-      '</section>';
 
     // Owner-only. Intake and family messaging have to live somewhere, and this
     // keeps them off the page a coach reads without hiding them from you.
@@ -769,7 +813,7 @@
         '</section>'
       : "";
 
-    host.innerHTML = intro + nextUp + nav + standard + admin;
+    host.innerHTML = intro + nextUp + nav + admin;
     tickNextUp();
   }
   // Whole days from today to an ISO date (0 = today).
@@ -1518,10 +1562,12 @@
       return bandMade(v);
     }
     if (!tabShown(tab)) tab = "*";
-    var subtabs = lib.spots
+    var tabList = lib.spots ? [["*", "All"]].concat(lib.bands.map(function (b) { return [b.key, b.title]; }),
+      lib.spots.map(function (sp) { return ["spot:" + sp.key, sp.title]; })).filter(function (t) { return tabShown(t[0]); }) : [];
+    // A bar with only "All" in it isn't a choice — it was a full-width navy slab.
+    var subtabs = tabList.length > 1
       ? '<div class="subtabs" role="tablist" aria-label="Age groups">' +
-        [["*", "All"]].concat(lib.bands.map(function (b) { return [b.key, b.title]; }),
-          lib.spots.map(function (sp) { return ["spot:" + sp.key, sp.title]; })).filter(function (t) { return tabShown(t[0]); }).map(function (t) {
+        tabList.map(function (t) {
           var on = tab === t[0];
           return '<button type="button" class="subtab' + (on ? " is-on" : "") + '" role="tab" aria-selected="' + on + '" ' +
             'data-action="train-tab" data-v="' + esc(t[0]) + '">' + esc(t[1]) + '</button>';
