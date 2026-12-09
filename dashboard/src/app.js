@@ -765,7 +765,8 @@
     var nav = '<ul class="hubnav">' +
       dest("training", "Training library",
         "Sessions, drills and the four-beat practice shape — what a good Eagles session looks like.",
-        training.length ? training.length + (training.length === 1 ? " resource" : " resources") : "nothing yet") +
+        LIBS.training.plan.length ? LIBS.training.plan.filter(function (p) { return planDone(LIBS.training, p); }).length + " of " + LIBS.training.plan.length + " made"
+          : (training.length ? training.length + (training.length === 1 ? " resource" : " resources") : "nothing yet")) +
       dest("laws", "Laws of the Game",
         "How the game is called at U6 through U15 — offside, restarts, the build-out line, no headers until U15.",
         laws.length ? laws.length + (laws.length === 1 ? " explainer" : " explainers") : "nothing yet") +
@@ -846,6 +847,27 @@
       '<span class="score__num tnum">' + num + '</span>' +
       '<span class="score__sub">' + esc(sub) + '</span>' +
       '</div>';
+  }
+  // A figure that counts up from 0 (see runCountUps). Screen readers and
+  // reduced-motion users get the final number straight away.
+  function countTo(n) { return '<span class="countup" data-to="' + Number(n || 0) + '">' + Number(n || 0) + '</span>'; }
+  var countedViews = {};
+  function runCountUps(host, key) {
+    var els = $$(".countup", host);
+    if (!els.length || countedViews[key]) return;
+    countedViews[key] = true;
+    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var t0 = performance.now(), DUR = 900;
+    els.forEach(function (el) {
+      el.setAttribute("aria-hidden", "true");
+      el.insertAdjacentHTML("afterend", '<span class="sr-only">' + el.getAttribute("data-to") + '</span>');
+      el.textContent = "0";
+    });
+    requestAnimationFrame(function step(now) {
+      var k = Math.min(1, Math.max(0, (now - t0) / DUR)), e = 1 - Math.pow(1 - k, 3);
+      els.forEach(function (el) { el.textContent = Math.round(e * Number(el.getAttribute("data-to"))); });
+      if (k < 1) requestAnimationFrame(step);
+    });
   }
   function miniRow(lbl, val, pct, risk) {
     return '<div class="mini__row"><span class="lbl">' + esc(lbl) + '</span>' +
@@ -1011,11 +1033,12 @@
     var coachCount = allCoaches().length;
     var playerCount = state.teams.reduce(function (n, t) { return n + (t.players ? t.players.length : 0); }, 0);
     var affCount = state.teams.filter(function (t) { return t.affiliation === "affiliated"; }).length;
-    var summary = '<div class="team-summary">' +
-      '<div class="team-stat"><b class="tnum">' + coachCount + '</b> coach' + (coachCount === 1 ? "" : "es") + '</div>' +
-      '<div class="team-stat"><b class="tnum">' + teamCount + '</b> team' + (teamCount === 1 ? "" : "s") + ' · ' + affCount + ' affiliated</div>' +
-      '<div class="team-stat"><b class="tnum">' + playerCount + '</b> kids reached</div>' +
-      '<p class="team-lede">Every rec, travel, club and school coach in the district. Train them in the Eagles Way and it reaches every kid on their roster — no extra sessions for the kids.</p></div>';
+    // Scoreboard: Octin figures that count up the first time the view opens.
+    var summary = '<div class="scoreboard scoreboard--teams">' +
+      scoreCell("Coaches", countTo(coachCount), "on the list") +
+      scoreCell("Affiliated", countTo(affCount) + '<small> / ' + teamCount + '</small>', "teams trained in the Eagles Way") +
+      scoreCell("Kids reached", countTo(playerCount), "on their rosters") +
+      '</div><div class="team-summary"><p class="team-lede">Every rec, travel, club and school coach in the district. Train them in the Eagles Way and it reaches every kid on their roster — no extra sessions for the kids.</p></div>';
 
     if (!teamCount) {
       host.innerHTML = summary + '<div class="empty"><img src="../assets/logos/Crest-180.png" alt="" />' +
@@ -1057,6 +1080,7 @@
       '</div>';
     }).join("");
     host.innerHTML = summary + '<div class="team-list">' + cards + '</div>';
+    runCountUps(host, "teams");
   }
 
   function coachRowHtml(c) {
@@ -1610,7 +1634,25 @@
           'data-lib="' + esc(cat) + '">' + esc(lib.startersLabel) + '</button>'
         : "") + '</p>' + grid;
 
-    host.innerHTML = syncBanner("resources", "library") + principle + summary + subtabs + toolbar + grid;
+    // Coaches don't see the owner's plan, but they should see what's coming:
+    // a progress readout and the next few pieces, marked "Coming".
+    var coming = "";
+    if (hide && lib.plan && lib.plan.length) {
+      var made = lib.plan.filter(function (p) { return planDone(lib, p); }).length;
+      var nextUp = lib.plan.filter(function (p) { return !planDone(lib, p); }).slice(0, 4);
+      var bandName = function (k) { var b = lib.bands.filter(function (x) { return x.key === k; })[0]; return b ? b.title : ""; };
+      coming = '<section class="coming" aria-label="Coming to the library">' +
+        '<div class="coming__head"><h3 class="coming__h">Coming to the library</h3>' +
+          '<span class="coming__count"><b class="tnum">' + made + '</b> of ' + lib.plan.length + ' made</span></div>' +
+        '<div class="coming__bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + lib.plan.length + '" aria-valuenow="' + made + '" aria-label="Pieces made">' +
+          '<i style="transform:scaleX(' + (made / lib.plan.length).toFixed(3) + ')"></i></div>' +
+        (nextUp.length ? '<ul class="coming__list">' + nextUp.map(function (p) {
+          return '<li><span class="coming__band">' + esc(bandName(p.band)) + '</span><b>' + esc(p.title) + '</b><span class="coming__tag">Coming</span></li>';
+        }).join("") + '</ul>' : "") +
+      '</section>';
+    }
+
+    host.innerHTML = syncBanner("resources", "library") + principle + summary + subtabs + toolbar + coming + grid;
     var s = host.querySelector("#resSearch");
     if (s) s.addEventListener("input", function () { f.q = this.value; var pos = this.selectionStart;
       renderLibrary(cat); var s2 = host.querySelector("#resSearch"); if (s2) { s2.focus(); try { s2.setSelectionRange(pos, pos); } catch (e) {} } });

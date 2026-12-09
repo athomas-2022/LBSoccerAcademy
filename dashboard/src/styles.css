@@ -934,3 +934,31 @@ button.pill:hover{filter:brightness(.96)}
   .burger{width:44px;height:44px}
   .side__link,.side__ext{min-height:44px;display:flex;align-items:center}
 }
+
+/* ============ COACHES SCOREBOARD + COMING SHELF ============ */
+.scoreboard--teams{margin-bottom:.9rem}
+.scoreboard--teams + .team-summary{margin-bottom:1.2rem}
+/* Coach view of the content plan: progress plus the next few pieces. */
+.coming{margin:0 0 1.4rem;padding:1rem 1.15rem;background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--r-lg);box-shadow:var(--shadow-sm)}
+.coming__head{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.coming__h{font-size:var(--fs-md);font-weight:800;color:var(--ink)}
+.coming__count{font-size:var(--fs-sm);font-weight:700;color:var(--ink-2)}
+.coming__count b{font-family:var(--display);font-weight:400;font-size:1.6rem;color:var(--accent);margin-right:.15rem}
+.coming__bar{height:8px;margin:.6rem 0 .9rem;border-radius:var(--r-pill);background:var(--blue-100);overflow:hidden}
+.coming__bar i{display:block;height:100%;background:var(--accent);transform-origin:left;border-radius:inherit;min-width:0}
+.coming__list{list-style:none;margin:0;padding:0;display:grid;gap:.45rem;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr))}
+.coming__list li{display:grid;gap:.15rem;padding:.7rem .85rem;border:1px dashed var(--line-2);border-radius:var(--r-md);position:relative}
+.coming__band{font-size:var(--fs-xs);font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
+.coming__list b{font-size:var(--fs-sm);font-weight:700;color:var(--ink);padding-right:4.2rem}
+.coming__tag{position:absolute;top:.6rem;right:.7rem;font-size:var(--fs-xs);font-weight:800;color:var(--ink-3);
+  background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-pill);padding:.1rem .5rem}
+/* Phones: three figures side by side, like a real scoreboard, not a tall stack. */
+@media (max-width:560px){
+  .scoreboard--teams{flex-wrap:nowrap}
+  .scoreboard--teams .score{flex:1 1 0;min-width:0;padding:.8rem .7rem}
+  .scoreboard--teams .score__num{font-size:2.3rem}
+  .scoreboard--teams .score__label{font-size:.66rem;letter-spacing:.04em}
+  .scoreboard--teams .score__sub{display:none}
+}
