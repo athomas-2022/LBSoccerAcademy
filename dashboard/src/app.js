@@ -810,12 +810,67 @@
             '<span class="nextup__when">' + esc(fmtDateFull(next.date)) + (next.start ? " · " + esc(fmtTime(next.start)) : "") +
               (next.location ? " · " + esc(next.location) : "") + '</span>' +
           '</div>' +
-          '<button class="btn btn--sm nextup__btn" data-action="goto" data-goto="schedule">See the schedule</button>' +
+          '<div class="nextup__actions">' +
+            '<a class="btn btn--sm nextup__btn" href="' + esc(gcalUrl(next)) + '" target="_blank" rel="noopener">' +
+              '<svg class="ic" width="15" height="15"><use href="#ic-cal"/></svg>Add to Google Calendar</a>' +
+            '<button class="btn btn--sm nextup__btn nextup__btn--ghost" data-action="event-ics" data-id="' + esc(next.id) + '">Apple / Outlook</button>' +
+            '<button class="btn btn--sm nextup__link" data-action="goto" data-goto="schedule">See the schedule</button>' +
+          '</div>' +
         '</section>'
       : "";
 
     host.innerHTML = intro + nextUp + nav + admin;
     tickNextUp();
+  }
+  // One event onto a coach's own calendar. Times are wall-clock in Findlay,
+  // so both formats pin America/New_York. No start time = an all-day event;
+  // no end time = 90 minutes, a typical clinic.
+  var EVENT_TZ = "America/New_York";
+  function evParts(e) {
+    var d = String(e.date || "").replace(/-/g, "");
+    if (!e.start) {
+      var nx = new Date(e.date + "T00:00:00"); nx.setDate(nx.getDate() + 1);
+      var d2 = nx.getFullYear() + String(nx.getMonth() + 1).padStart(2, "0") + String(nx.getDate()).padStart(2, "0");
+      return { allDay: true, start: d, end: d2 };
+    }
+    var hm = function (t) { var p = String(t).split(":"); return [parseInt(p[0], 10) || 0, parseInt(p[1], 10) || 0]; };
+    var a = hm(e.start), b = e.end ? hm(e.end) : null;
+    var endMin = b ? b[0] * 60 + b[1] : a[0] * 60 + a[1] + 90;
+    if (endMin >= 24 * 60) endMin = 24 * 60 - 1;
+    var t = function (min) { return String(Math.floor(min / 60)).padStart(2, "0") + String(min % 60).padStart(2, "0") + "00"; };
+    return { allDay: false, start: d + "T" + t(a[0] * 60 + a[1]), end: d + "T" + t(endMin) };
+  }
+  function gcalUrl(e) {
+    var p = evParts(e);
+    return "https://calendar.google.com/calendar/render?action=TEMPLATE" +
+      "&text=" + encodeURIComponent(e.title || "LB Academy event") +
+      "&dates=" + p.start + "/" + p.end + (p.allDay ? "" : "&ctz=" + encodeURIComponent(EVENT_TZ)) +
+      (e.location ? "&location=" + encodeURIComponent(e.location) : "") +
+      (e.note ? "&details=" + encodeURIComponent(e.note) : "");
+  }
+  function downloadIcs(e) {
+    var p = evParts(e);
+    var tx = function (v) { return String(v || "").replace(/\\/g, "\\\\").replace(/([,;])/g, "\\$1").replace(/\r?\n/g, "\\n"); };
+    var stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
+    var lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//LB Soccer Academy//Coach Dashboard//EN", "CALSCALE:GREGORIAN",
+      // Outlook wants the zone spelled out, not just named.
+      "BEGIN:VTIMEZONE", "TZID:" + EVENT_TZ,
+      "BEGIN:DAYLIGHT", "TZOFFSETFROM:-0500", "TZOFFSETTO:-0400", "TZNAME:EDT", "DTSTART:19700308T020000", "RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU", "END:DAYLIGHT",
+      "BEGIN:STANDARD", "TZOFFSETFROM:-0400", "TZOFFSETTO:-0500", "TZNAME:EST", "DTSTART:19701101T020000", "RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU", "END:STANDARD",
+      "END:VTIMEZONE",
+      "BEGIN:VEVENT", "UID:" + (e.id || "ev") + "@lbsocceracademy.org", "DTSTAMP:" + stamp,
+      p.allDay ? "DTSTART;VALUE=DATE:" + p.start : "DTSTART;TZID=" + EVENT_TZ + ":" + p.start,
+      p.allDay ? "DTEND;VALUE=DATE:" + p.end : "DTEND;TZID=" + EVENT_TZ + ":" + p.end,
+      "SUMMARY:" + tx(e.title || "LB Academy event")];
+    if (e.location) lines.push("LOCATION:" + tx(e.location));
+    if (e.note) lines.push("DESCRIPTION:" + tx(e.note));
+    lines.push("END:VEVENT", "END:VCALENDAR");
+    var blob = new Blob([lines.join("\r\n") + "\r\n"], { type: "text/calendar;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = String(e.title || "event").replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-").toLowerCase() + ".ics";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
   }
   // Whole days from today to an ISO date (0 = today).
   function daysUntil(d) {
@@ -2241,7 +2296,7 @@
   // Non-mutating actions a view-only coach is still allowed to trigger.
   var VIEW_ACTIONS = { "res-type": 1, "train-tab": 1, "res-age": 1, "filter-status": 1, "filter-grad": 1,
     "clear-filters": 1, "play-resource": 1, "open-resource": 1, "open-terms": 1, "close-player": 1,
-    "close-drawer": 1, "goto-coaches": 1, "goto": 1, "sign-out": 1,
+    "close-drawer": 1, "goto-coaches": 1, "goto": 1, "sign-out": 1, "event-ics": 1,
     // Must be here. While previewing, canEdit() is false and every action not on
     // this list is refused — without it the way out of preview is itself dead.
     "exit-preview": 1 };
@@ -2283,6 +2338,7 @@
       case "delete-team": deleteTeam(id); break;
       case "import-team": importTeam(id); break;
       case "goto": setView(act.dataset.goto); break;
+      case "event-ics": { var ev = eventById(act.dataset.id); if (ev) downloadIcs(ev); break; }
       case "preview-coach":
         if (!AUTH.owner) break;
         setPreview(true);

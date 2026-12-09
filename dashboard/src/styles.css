@@ -962,3 +962,21 @@ button.pill:hover{filter:brightness(.96)}
   .scoreboard--teams .score__label{font-size:.66rem;letter-spacing:.04em}
   .scoreboard--teams .score__sub{display:none}
 }
+
+/* Next up: calendar buttons. White primary, outlined second, plain link third. */
+.nextup__actions{margin-left:auto;display:flex;gap:.45rem;flex-wrap:wrap;align-items:center}
+.nextup__btn{display:inline-flex;align-items:center;gap:.4rem;margin-left:0;text-decoration:none}
+.nextup__btn--ghost{background:transparent;color:#fff;border-color:oklch(1 0 0 / .45)}
+.nextup__btn--ghost:hover{background:oklch(1 0 0 / .1)}
+.nextup__link{background:transparent;border-color:transparent;color:oklch(0.88 .05 255);text-decoration:underline;text-underline-offset:3px}
+.nextup__link:hover{color:#fff;background:transparent}
+@media (max-width:520px){
+  .nextup__actions{margin-left:0;width:100%}
+  .nextup__actions .nextup__btn{flex:1 1 auto;justify-content:center;width:auto}
+  .nextup__link{width:100%}
+}
+
+/* View titles in the brand's display face, like the sidebar mark and the
+   public site. Octin has one weight, so 400 (anything else fakes a bold). */
+.topbar__titles h1{font-family:var(--display);font-weight:400;text-transform:uppercase;
+  font-size:clamp(1.55rem,2.6vw,1.9rem);letter-spacing:.01em;line-height:1.05}
