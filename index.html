@@ -15,7 +15,7 @@
 <link rel="preload" href="assets/fonts/Montserrat-SemiBold.woff2" as="font" type="font/woff2" crossorigin />
 <!-- Bump ?v= whenever styles.css or app.js change: GitHub Pages caches them for
      10 minutes, and a stale copy next to new HTML breaks the page. -->
-<link rel="stylesheet" href="styles.css?v=20261209b" />
+<link rel="stylesheet" href="styles.css?v=20261209c" />
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -259,8 +259,8 @@
 
   </div>
 
-  <!-- The climb: on capable screens app.js pins this and the scroll walks a ball up
-       the ladder, one stage at a time. Without JS it is the plain four-rung list. -->
+  <!-- The climb: app.js turns this into a board the visitor steps through with the
+       arrows; the ball climbs to each stage. Without JS it is the plain four-rung list. -->
   <div class="climb" id="climb">
    <div class="climb__pin">
     <div class="wrap climb__grid">
@@ -336,7 +336,16 @@
         <span class="rung__meta">The dream</span>
       </li>
     </ol>
-    <div class="climb__bars" aria-hidden="true" hidden><i></i><i></i><i></i><i></i></div>
+    <div class="climb__controls" hidden>
+      <button type="button" class="climb__arrow" data-dir="-1" aria-label="Previous stage"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+      <div class="climb__bars" role="group" aria-label="Choose a stage">
+        <button type="button" aria-label="Grassroot Eagles, K&ndash;2"></button>
+        <button type="button" aria-label="Rising Eagles, grades 3&ndash;5"></button>
+        <button type="button" aria-label="Next XI Eagles, grades 6&ndash;8"></button>
+        <button type="button" aria-label="Varsity Eagles, grades 9&ndash;12"></button>
+      </div>
+      <button type="button" class="climb__arrow climb__arrow--next" data-dir="1" aria-label="Next stage"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </div>
     </div>
     </div>
    </div>
@@ -803,7 +812,7 @@
   <a class="btn btn--sky" href="#register">Coach with us</a>
 </div>
 
-<script src="app.js?v=20261209b"></script>
+<script src="app.js?v=20261209c"></script>
 <!-- Cloudflare Web Analytics --><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "ed7cfb9ba70043e5876e01f2935b2ad9"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

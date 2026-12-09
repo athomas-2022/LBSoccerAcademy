@@ -382,13 +382,10 @@ p{text-wrap:pretty}
    Without .is-stage this is just the ladder list above. With it, the section
    pins for a few screens and the scroll walks a ball up the four rungs. */
 .climb__board{display:none}
-.climb__bars{display:none}
-.climb.is-stage{height:420svh;position:relative}
-.climb.is-stage .climb__pin{position:sticky;top:0;height:100svh;overflow:hidden;
-  display:flex;align-items:center;padding:5.25rem 0 1.5rem}
+.climb__controls{display:none}
 .climb.is-stage .climb__grid{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(1.5rem,4vw,3.5rem);align-items:center}
 .climb.is-stage .climb__board{display:block;position:relative;justify-self:center;
-  width:min(100%,calc((100svh - 7.5rem) * 600 / 520));aspect-ratio:600/520;border-radius:var(--r-lg);overflow:hidden;
+  width:min(100%,620px);aspect-ratio:600/520;border-radius:var(--r-lg);overflow:hidden;
   background:
     repeating-linear-gradient(90deg,oklch(1 0 0 / .035) 0 60px,transparent 60px 120px),
     linear-gradient(160deg,var(--blue-600),var(--blue-900));
@@ -417,14 +414,24 @@ p{text-wrap:pretty}
   transition:opacity .45s var(--ease),transform .45s var(--ease)}
 .climb.is-stage .rung:hover{transform:translateY(16px);box-shadow:var(--shadow-sm)}
 .climb.is-stage .rung.is-active{opacity:1;transform:none;pointer-events:auto}
-.climb.is-stage .climb__bars{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem;margin-top:1.1rem}
-.climb__bars i{height:5px;border-radius:var(--r-pill);background:var(--hairline);transition:background .3s}
-.climb__bars i.is-on{background:var(--lb-blue)}
+.climb.is-stage .climb__controls{display:flex;align-items:center;gap:.75rem;margin-top:1rem}
+.climb__arrow{flex:0 0 auto;width:48px;height:48px;border-radius:50%;border:1.5px solid var(--lb-blue);
+  background:#fff;color:var(--lb-blue);font:700 1.25rem/1 var(--font-sans);cursor:pointer;
+  display:grid;place-items:center;transition:background .2s,color .2s,opacity .2s}
+.climb__arrow:hover:not(:disabled){background:var(--lb-blue);color:#fff}
+.climb__arrow--next{background:var(--lb-blue);color:#fff}
+.climb__arrow--next:hover:not(:disabled){background:var(--lb-blue-deep)}
+.climb__arrow:disabled{opacity:.3;cursor:default}
+.climb__arrow:focus-visible,.climb__bars button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.climb__bars{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem}
+/* 44px tap target, 5px visible bar */
+.climb__bars button{height:44px;padding:0;border:0;background:none;cursor:pointer;display:grid;align-items:center}
+.climb__bars button::before{content:"";height:5px;border-radius:var(--r-pill);background:var(--hairline);transition:background .3s}
+.climb__bars button.is-on::before{background:var(--lb-blue)}
+.climb__node{cursor:pointer}
 @media (max-width:899.98px){
-  .climb.is-stage{height:380svh}
-  .climb.is-stage .climb__pin{align-items:flex-start;padding:5rem 0 calc(5.5rem + env(safe-area-inset-bottom,0px))}
   .climb.is-stage .climb__grid{grid-template-columns:1fr;gap:1rem}
-  .climb.is-stage .climb__board{width:min(100%,calc(36svh * 600 / 520))}
+  .climb.is-stage .climb__board{width:min(100%,460px)}
   .climb.is-stage .rung{padding:1.1rem 1.1rem}
   .climb.is-stage .rung__desc{font-size:.9rem;line-height:1.5}
 }

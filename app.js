@@ -128,24 +128,20 @@
     revealTargets.forEach(function (el) { io.observe(el); });
   }
 
-  // ---- The climb: scroll walks a ball up the ladder -----------------
-  // The pathway pins while the visitor scrolls; the ball rides the route
-  // K-2 -> 3-5 -> 6-8 -> Varsity, the grade counts up, and each rung's card
-  // swaps in as the ball reaches it. Off on short screens (the plain list
-  // shows instead). Reduced motion keeps the mapping: the visitor drives it.
+  // ---- The climb: arrows walk a ball up the ladder ------------------
+  // A normal-height section, never pinned, so visitors can scroll straight
+  // past. The arrows, the four stage bars, the board's nodes, a swipe on the
+  // board, or the arrow keys move the ball along the route
+  // K-2 -> 3-5 -> 6-8 -> Varsity; the grade counts up, each stage's card swaps
+  // in, and the stadium lights come up at the top. Without JS the plain
+  // four-rung list shows instead.
   var climb = $("#climb");
-  if (climb && window.matchMedia) {
+  if (climb) {
     var clamp01 = function (v) { return Math.min(1, Math.max(0, v)); };
-    var range = function (v, a, b) { return clamp01((v - a) / (b - a)); };
-    var smooth = function (t) { return t * t * (3 - 2 * t); };
-
-    // Beats, as windows of the section's scroll progress (T):
-    //   0.00-0.16 hold on K-2        0.16-0.32 climb to 3-5
-    //   0.32-0.42 hold on 3-5        0.42-0.58 climb to 6-8
-    //   0.58-0.68 hold on 6-8        0.68-0.84 climb to varsity, the lights come up
-    //   0.84-1.00 hold on varsity, grade ticks 9 -> 12
-    var MOVES = [[0.16, 0.32], [0.42, 0.58], [0.68, 0.84]];
-    var GRADES = [0, 3, 6, 9];
+    var ease = function (t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+    // Grade shown at each node: K, 3, 6, then 12 at the top of the climb.
+    var GRADES = [0, 3, 6, 12];
+    var LAST = 3;
 
     var legs = $$(".climb__legs path", climb);
     var rider = $(".climb__rider", climb);
@@ -154,66 +150,84 @@
     var lamps = $(".climb__lamps", climb);
     var nodes = $$(".climb__node", climb);
     var rungs = $$(".rung", climb);
-    var bars = $$(".climb__bars i", climb);
-    var fitsMq = window.matchMedia("(min-height: 700px)");
-    var lens = null, active = -1, lastGrade = null, ticking = false;
+    var board = $(".climb__board", climb);
+    var controls = $(".climb__controls", climb);
+    var bars = $$(".climb__bars button", climb);
+    var prev = $('.climb__arrow[data-dir="-1"]', climb);
+    var next = $('.climb__arrow[data-dir="1"]', climb);
+    var lens = null, pos = 0, step = 0, anim = 0, lastGrade = null;
 
-    var setActive = function (a) {
-      if (a === active) return;
-      active = a;
-      rungs.forEach(function (r, i) { r.classList.toggle("is-active", i === a); });
-      nodes.forEach(function (n, i) { n.classList.toggle("is-reached", i <= a); });
-      bars.forEach(function (b, i) { b.classList.toggle("is-on", i <= a); });
-    };
-
-    var render = function () {
-      ticking = false;
-      if (!climb.classList.contains("is-stage")) return;
-      var rect = climb.getBoundingClientRect();
-      var vh = window.innerHeight;
-      if (rect.bottom < -vh || rect.top > vh * 2) return;
+    // Draw the board for a position along the route (0 = K-2 ... 3 = varsity).
+    var draw = function (u) {
       if (!lens) lens = legs.map(function (l) { return l.getTotalLength(); });
-      var T = range(clamp01(-rect.top / Math.max(1, rect.height - vh)), 0.04, 0.96);
-
-      var a = 0, grade = 0, pt = null;
+      var pt = null, grade = 0;
       legs.forEach(function (path, i) {
-        var k = smooth(range(T, MOVES[i][0], MOVES[i][1]));
+        var k = clamp01(u - i);
         path.style.strokeDashoffset = String(1 - k);
         if (k > 0) {
           pt = path.getPointAtLength(lens[i] * k);
           grade = GRADES[i] + (GRADES[i + 1] - GRADES[i]) * k;
         }
-        if (k >= 0.6) a = i + 1;
       });
-      if (T >= MOVES[2][1]) grade = 9 + 3 * range(T, 0.86, 0.97);
-      if (pt) rider.setAttribute("transform", "translate(" + pt.x.toFixed(1) + " " + pt.y.toFixed(1) + ")");
-      else rider.setAttribute("transform", "translate(70 450)");
-
-      var lights = range(T, 0.72, 0.88);
+      rider.setAttribute("transform", pt ? "translate(" + pt.x.toFixed(1) + " " + pt.y.toFixed(1) + ")" : "translate(70 450)");
+      nodes.forEach(function (n, i) { n.classList.toggle("is-reached", u >= i - 0.02); });
+      var lights = clamp01((u - 2.3) / 0.7);
       glow.style.opacity = String(lights);
       lamps.style.opacity = String(0.25 + 0.75 * lights);
-
       var g = Math.round(grade);
       if (g !== lastGrade) { lastGrade = g; gradeEl.textContent = g === 0 ? "K" : String(g); }
-      setActive(a);
     };
 
-    var request = function () { if (!ticking) { ticking = true; requestAnimationFrame(render); } };
-    var setMode = function () {
-      var on = fitsMq.matches;
-      climb.classList.toggle("is-stage", on);
-      // The board and bars ship hidden so a stale script never shows them raw.
-      $(".climb__board", climb).hidden = !on;
-      $(".climb__bars", climb).hidden = !on;
-      if (!on) {
-        active = -1;
-        rungs.forEach(function (r) { r.classList.remove("is-active"); });
-      } else { request(); }
+    var goTo = function (target) {
+      target = Math.max(0, Math.min(LAST, target));
+      step = target;
+      // The card, bars and arrows answer at once; the ball catches up.
+      rungs.forEach(function (r, i) { r.classList.toggle("is-active", i === target); });
+      bars.forEach(function (b, i) {
+        b.classList.toggle("is-on", i <= target);
+        b.setAttribute("aria-pressed", String(i === target));
+      });
+      prev.disabled = target === 0;
+      next.disabled = target === LAST;
+
+      cancelAnimationFrame(anim);
+      var from = pos, dist = Math.abs(target - from);
+      if (reduceMotion || dist < 0.001) { pos = target; draw(pos); return; }
+      var dur = Math.min(1500, 650 + 350 * dist), t0 = 0;
+      var tick = function (now) {
+        if (!t0) t0 = now;
+        var t = clamp01((now - t0) / dur);
+        pos = from + (target - from) * ease(t);
+        draw(pos);
+        if (t < 1) anim = requestAnimationFrame(tick);
+      };
+      anim = requestAnimationFrame(tick);
     };
-    setMode();
-    if (fitsMq.addEventListener) fitsMq.addEventListener("change", setMode);
-    window.addEventListener("scroll", request, { passive: true });
-    window.addEventListener("resize", request);
+
+    prev.addEventListener("click", function () { goTo(step - 1); });
+    next.addEventListener("click", function () { goTo(step + 1); });
+    bars.forEach(function (b, i) { b.addEventListener("click", function () { goTo(i); }); });
+    nodes.forEach(function (n, i) { n.addEventListener("click", function () { goTo(i); }); });
+    // Left/right arrow keys while anything in the climb has focus.
+    climb.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight") { e.preventDefault(); goTo(step + 1); next.disabled || next.focus(); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); goTo(step - 1); prev.disabled || prev.focus(); }
+    });
+    // A sideways swipe on the board; vertical drags still scroll the page.
+    var sx = null, sy = null;
+    board.addEventListener("touchstart", function (e) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+    board.addEventListener("touchend", function (e) {
+      if (sx === null) return;
+      var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) goTo(step + (dx < 0 ? 1 : -1));
+      sx = sy = null;
+    }, { passive: true });
+
+    // The board and controls ship hidden so a stale script never shows them raw.
+    climb.classList.add("is-stage");
+    board.hidden = false;
+    controls.hidden = false;
+    goTo(0);
   }
 
   // ---- Stat count-up ------------------------------------------------
