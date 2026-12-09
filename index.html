@@ -255,6 +255,47 @@
       </p>
     </div>
 
+  </div>
+
+  <!-- The climb: on capable screens app.js pins this and the scroll walks a ball up
+       the ladder, one stage at a time. Without JS it is the plain four-rung list. -->
+  <div class="climb" id="climb">
+   <div class="climb__pin">
+    <div class="wrap climb__grid">
+    <div class="climb__board" aria-hidden="true">
+      <p class="climb__readout"><span class="climb__readout-k">Grade</span><span class="climb__grade">K</span></p>
+      <svg class="climb__svg" viewBox="0 0 600 520" fill="none">
+        <defs>
+          <radialGradient id="climbGlow" cx="0.92" cy="0.02" r="0.85">
+            <stop offset="0" stop-color="#fff" stop-opacity=".55" />
+            <stop offset=".35" stop-color="#8fc8ff" stop-opacity=".22" />
+            <stop offset="1" stop-color="#8fc8ff" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <rect class="climb__glow" x="0" y="0" width="600" height="520" fill="url(#climbGlow)" />
+        <g class="climb__lamps" fill="#fff">
+          <rect x="528" y="40" width="4" height="26" />
+          <rect x="500" y="18" width="16" height="8" rx="2" /><rect x="522" y="18" width="16" height="8" rx="2" /><rect x="544" y="18" width="16" height="8" rx="2" />
+          <rect x="500" y="30" width="16" height="8" rx="2" /><rect x="522" y="30" width="16" height="8" rx="2" /><rect x="544" y="30" width="16" height="8" rx="2" />
+        </g>
+        <path class="climb__ghost" d="M70 450 C 150 450, 150 330, 230 330 C 310 330, 310 215, 390 215 C 470 215, 460 80, 540 80" />
+        <g class="climb__legs">
+          <path pathLength="1" d="M70 450 C 150 450, 150 330, 230 330" />
+          <path pathLength="1" d="M230 330 C 310 330, 310 215, 390 215" />
+          <path pathLength="1" d="M390 215 C 470 215, 460 80, 540 80" />
+        </g>
+        <g class="climb__node" transform="translate(70 450)"><circle class="climb__ring" r="17" /><circle class="climb__dot" r="7" /><text class="climb__g" y="-30">K&ndash;2</text></g>
+        <g class="climb__node" transform="translate(230 330)"><circle class="climb__ring" r="17" /><circle class="climb__dot" r="7" /><text class="climb__g" y="48">3&ndash;5</text></g>
+        <g class="climb__node" transform="translate(390 215)"><circle class="climb__ring" r="17" /><circle class="climb__dot" r="7" /><text class="climb__g" y="48">6&ndash;8</text></g>
+        <g class="climb__node climb__node--top" transform="translate(540 80)"><circle class="climb__ring" r="17" /><circle class="climb__dot" r="7" /><text class="climb__g" y="48">9&ndash;12</text></g>
+        <g class="climb__rider" transform="translate(70 450)">
+          <circle r="25" class="climb__halo" />
+          <circle r="13" fill="#fff" stroke="#0A2540" stroke-width="2" />
+          <path d="M0 -5 L4.8 -1.5 L3 4 L-3 4 L-4.8 -1.5 Z" fill="#0A2540" />
+        </g>
+      </svg>
+    </div>
+    <div class="climb__copy">
     <ol class="ladder" aria-label="The player pathway">
       <li class="rung" data-tier="grassroot">
         <div class="rung__marker"><span class="rung__grades">K&ndash;2</span></div>
@@ -293,6 +334,10 @@
         <span class="rung__meta">The dream</span>
       </li>
     </ol>
+    <div class="climb__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    </div>
+    </div>
+   </div>
   </div>
 </section>
 

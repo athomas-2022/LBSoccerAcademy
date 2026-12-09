@@ -112,7 +112,6 @@
       });
     };
     add(".triad__item", true);
-    add(".rung", true);
     add(".keepadd", true);
     add(".fit", true);
     add(".std", true);
@@ -125,8 +124,93 @@
       entries.forEach(function (en) {
         if (en.isIntersecting) { en.target.classList.add("is-in"); io.unobserve(en.target); }
       });
-    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.12 });
+    }, { rootMargin: "0px 0px -6% 0px", threshold: 0 });
     revealTargets.forEach(function (el) { io.observe(el); });
+  }
+
+  // ---- The climb: scroll walks a ball up the ladder -----------------
+  // The pathway pins while the visitor scrolls; the ball rides the route
+  // K-2 -> 3-5 -> 6-8 -> Varsity, the grade counts up, and each rung's card
+  // swaps in as the ball reaches it. Off on short screens (the plain list
+  // shows instead). Reduced motion keeps the mapping: the visitor drives it.
+  var climb = $("#climb");
+  if (climb && window.matchMedia) {
+    var clamp01 = function (v) { return Math.min(1, Math.max(0, v)); };
+    var range = function (v, a, b) { return clamp01((v - a) / (b - a)); };
+    var smooth = function (t) { return t * t * (3 - 2 * t); };
+
+    // Beats, as windows of the section's scroll progress (T):
+    //   0.00-0.16 hold on K-2        0.16-0.32 climb to 3-5
+    //   0.32-0.42 hold on 3-5        0.42-0.58 climb to 6-8
+    //   0.58-0.68 hold on 6-8        0.68-0.84 climb to varsity, the lights come up
+    //   0.84-1.00 hold on varsity, grade ticks 9 -> 12
+    var MOVES = [[0.16, 0.32], [0.42, 0.58], [0.68, 0.84]];
+    var GRADES = [0, 3, 6, 9];
+
+    var legs = $$(".climb__legs path", climb);
+    var rider = $(".climb__rider", climb);
+    var gradeEl = $(".climb__grade", climb);
+    var glow = $(".climb__glow", climb);
+    var lamps = $(".climb__lamps", climb);
+    var nodes = $$(".climb__node", climb);
+    var rungs = $$(".rung", climb);
+    var bars = $$(".climb__bars i", climb);
+    var fitsMq = window.matchMedia("(min-height: 700px)");
+    var lens = null, active = -1, lastGrade = null, ticking = false;
+
+    var setActive = function (a) {
+      if (a === active) return;
+      active = a;
+      rungs.forEach(function (r, i) { r.classList.toggle("is-active", i === a); });
+      nodes.forEach(function (n, i) { n.classList.toggle("is-reached", i <= a); });
+      bars.forEach(function (b, i) { b.classList.toggle("is-on", i <= a); });
+    };
+
+    var render = function () {
+      ticking = false;
+      if (!climb.classList.contains("is-stage")) return;
+      var rect = climb.getBoundingClientRect();
+      var vh = window.innerHeight;
+      if (rect.bottom < -vh || rect.top > vh * 2) return;
+      if (!lens) lens = legs.map(function (l) { return l.getTotalLength(); });
+      var T = range(clamp01(-rect.top / Math.max(1, rect.height - vh)), 0.04, 0.96);
+
+      var a = 0, grade = 0, pt = null;
+      legs.forEach(function (path, i) {
+        var k = smooth(range(T, MOVES[i][0], MOVES[i][1]));
+        path.style.strokeDashoffset = String(1 - k);
+        if (k > 0) {
+          pt = path.getPointAtLength(lens[i] * k);
+          grade = GRADES[i] + (GRADES[i + 1] - GRADES[i]) * k;
+        }
+        if (k >= 0.6) a = i + 1;
+      });
+      if (T >= MOVES[2][1]) grade = 9 + 3 * range(T, 0.86, 0.97);
+      if (pt) rider.setAttribute("transform", "translate(" + pt.x.toFixed(1) + " " + pt.y.toFixed(1) + ")");
+      else rider.setAttribute("transform", "translate(70 450)");
+
+      var lights = range(T, 0.72, 0.88);
+      glow.style.opacity = String(lights);
+      lamps.style.opacity = String(0.25 + 0.75 * lights);
+
+      var g = Math.round(grade);
+      if (g !== lastGrade) { lastGrade = g; gradeEl.textContent = g === 0 ? "K" : String(g); }
+      setActive(a);
+    };
+
+    var request = function () { if (!ticking) { ticking = true; requestAnimationFrame(render); } };
+    var setMode = function () {
+      var on = fitsMq.matches;
+      climb.classList.toggle("is-stage", on);
+      if (!on) {
+        active = -1;
+        rungs.forEach(function (r) { r.classList.remove("is-active"); });
+      } else { request(); }
+    };
+    setMode();
+    if (fitsMq.addEventListener) fitsMq.addEventListener("change", setMode);
+    window.addEventListener("scroll", request, { passive: true });
+    window.addEventListener("resize", request);
   }
 
   // ---- Stat count-up ------------------------------------------------

@@ -96,6 +96,7 @@ body{
   -webkit-font-smoothing:antialiased;
   text-rendering:optimizeLegibility;
   overflow-x:hidden;
+  overflow-x:clip; /* clips without making body a scroll container, so sticky stages still pin */
 }
 img,svg{display:block;max-width:100%;height:auto}
 a{color:inherit;text-decoration:none}
@@ -370,6 +371,63 @@ p{text-wrap:pretty}
 .rung--summit .rung__meta{color:var(--sky)}
 .rung--summit .rung__marker{background:#fff;color:var(--lb-blue)}
 .rung--summit .rung__grades{color:var(--lb-blue)}
+/* Phones: marker + text, the meta drops under the text instead of stealing a column. */
+@media (max-width:599.98px){
+  .rung{grid-template-columns:auto 1fr;gap:.4rem 1rem;align-items:start}
+  .rung__marker{width:52px;border-radius:13px}
+  .rung__meta{grid-column:2;text-align:left;white-space:normal}
+}
+
+/* ---------- The climb (scroll-driven, enabled by app.js) ----------
+   Without .is-stage this is just the ladder list above. With it, the section
+   pins for a few screens and the scroll walks a ball up the four rungs. */
+.climb__board{display:none}
+.climb__bars{display:none}
+.climb.is-stage{height:420svh;position:relative}
+.climb.is-stage .climb__pin{position:sticky;top:0;height:100svh;overflow:hidden;
+  display:flex;align-items:center;padding:5.25rem 0 1.5rem}
+.climb.is-stage .climb__grid{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(1.5rem,4vw,3.5rem);align-items:center}
+.climb.is-stage .climb__board{display:block;position:relative;justify-self:center;
+  width:min(100%,calc((100svh - 7.5rem) * 600 / 520));aspect-ratio:600/520;border-radius:var(--r-lg);overflow:hidden;
+  background:
+    repeating-linear-gradient(90deg,oklch(1 0 0 / .035) 0 60px,transparent 60px 120px),
+    linear-gradient(160deg,var(--blue-600),var(--blue-900));
+  box-shadow:var(--shadow-lg)}
+.climb__svg{position:absolute;inset:0;width:100%;height:100%}
+.climb__glow{opacity:0}
+.climb__lamps{opacity:.25}
+.climb__ghost{stroke:#fff;stroke-opacity:.22;stroke-width:3;stroke-dasharray:2 10;stroke-linecap:round}
+.climb__legs path{stroke:var(--sky);stroke-width:6;stroke-linecap:round;stroke-dasharray:1 1;stroke-dashoffset:1}
+.climb__ring{fill:var(--blue-800);stroke:oklch(1 0 0 / .35);stroke-width:2.5;transition:stroke .3s,fill .3s}
+.climb__dot{fill:oklch(1 0 0 / .35);transition:fill .3s}
+.climb__node.is-reached .climb__ring{stroke:var(--sky);fill:var(--blue-700)}
+.climb__node.is-reached .climb__dot{fill:#fff}
+.climb__g{font-family:var(--font-display);font-size:26px;fill:#fff;text-anchor:middle;opacity:.55;transition:opacity .3s}
+.climb__node.is-reached .climb__g{opacity:1}
+.climb__halo{fill:var(--sky);opacity:.28}
+.climb__readout{position:absolute;left:clamp(1rem,3%,1.6rem);top:clamp(.8rem,3%,1.4rem);z-index:1;color:#fff;
+  display:flex;flex-direction:column;line-height:1}
+.climb__readout-k{font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:oklch(1 0 0 / .8)}
+.climb__grade{font-family:var(--font-display);font-size:clamp(2.6rem,5vw,4rem);font-variant-numeric:tabular-nums;margin-top:.3rem}
+/* the four rungs share one cell; only the active one shows */
+.climb.is-stage .ladder{display:grid}
+.climb.is-stage .rung{grid-template-columns:auto 1fr;gap:.4rem 1.2rem;align-items:start}
+.climb.is-stage .rung__meta{grid-column:2;text-align:left;white-space:normal;margin-top:.4rem}
+.climb.is-stage .rung{grid-area:1/1;margin-left:0;opacity:0;transform:translateY(16px);pointer-events:none;
+  transition:opacity .45s var(--ease),transform .45s var(--ease)}
+.climb.is-stage .rung:hover{transform:translateY(16px);box-shadow:var(--shadow-sm)}
+.climb.is-stage .rung.is-active{opacity:1;transform:none;pointer-events:auto}
+.climb.is-stage .climb__bars{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem;margin-top:1.1rem}
+.climb__bars i{height:5px;border-radius:var(--r-pill);background:var(--hairline);transition:background .3s}
+.climb__bars i.is-on{background:var(--lb-blue)}
+@media (max-width:899.98px){
+  .climb.is-stage{height:380svh}
+  .climb.is-stage .climb__pin{align-items:flex-start;padding:5rem 0 calc(5.5rem + env(safe-area-inset-bottom,0px))}
+  .climb.is-stage .climb__grid{grid-template-columns:1fr;gap:1rem}
+  .climb.is-stage .climb__board{width:min(100%,calc(36svh * 600 / 520))}
+  .climb.is-stage .rung{padding:1.1rem 1.1rem}
+  .climb.is-stage .rung__desc{font-size:.9rem;line-height:1.5}
+}
 
 /* ============================================================
    OVERLAY — additive to rec & travel ("in addition, not instead")
