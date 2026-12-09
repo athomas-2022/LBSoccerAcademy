@@ -13,7 +13,9 @@
 <link rel="apple-touch-icon" href="assets/logos/Crest-180.png" />
 <link rel="preload" href="assets/fonts/OctinSportsRg.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="assets/fonts/Montserrat-SemiBold.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="stylesheet" href="styles.css" />
+<!-- Bump ?v= whenever styles.css or app.js change: GitHub Pages caches them for
+     10 minutes, and a stale copy next to new HTML breaks the page. -->
+<link rel="stylesheet" href="styles.css?v=20261209b" />
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -262,7 +264,7 @@
   <div class="climb" id="climb">
    <div class="climb__pin">
     <div class="wrap climb__grid">
-    <div class="climb__board" aria-hidden="true">
+    <div class="climb__board" aria-hidden="true" hidden>
       <p class="climb__readout"><span class="climb__readout-k">Grade</span><span class="climb__grade">K</span></p>
       <svg class="climb__svg" viewBox="0 0 600 520" fill="none">
         <defs>
@@ -334,7 +336,7 @@
         <span class="rung__meta">The dream</span>
       </li>
     </ol>
-    <div class="climb__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="climb__bars" aria-hidden="true" hidden><i></i><i></i><i></i><i></i></div>
     </div>
     </div>
    </div>
@@ -801,7 +803,7 @@
   <a class="btn btn--sky" href="#register">Coach with us</a>
 </div>
 
-<script src="app.js"></script>
+<script src="app.js?v=20261209b"></script>
 <!-- Cloudflare Web Analytics --><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "ed7cfb9ba70043e5876e01f2935b2ad9"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

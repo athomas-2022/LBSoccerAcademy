@@ -202,6 +202,9 @@
     var setMode = function () {
       var on = fitsMq.matches;
       climb.classList.toggle("is-stage", on);
+      // The board and bars ship hidden so a stale script never shows them raw.
+      $(".climb__board", climb).hidden = !on;
+      $(".climb__bars", climb).hidden = !on;
       if (!on) {
         active = -1;
         rungs.forEach(function (r) { r.classList.remove("is-active"); });
