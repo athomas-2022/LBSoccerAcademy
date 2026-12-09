@@ -750,7 +750,48 @@
         '</section>'
       : "";
 
-    host.innerHTML = intro + nav + standard + admin;
+    // Next-up readout: the one date a coach most needs, counting down in the
+    // scoreboard face. It ticks once a minute while the overview is open.
+    var next = upcoming[0];
+    var nextUp = next
+      ? '<section class="nextup" aria-label="Next on the schedule">' +
+          '<div class="nextup__count" data-countdown="' + esc(next.date + "T" + (next.start || "00:00")) + '">' +
+            '<b class="nextup__num">' + esc(String(daysUntil(next.date))) + '</b>' +
+            '<span class="nextup__unit">' + (daysUntil(next.date) === 1 ? "day" : "days") + '</span>' +
+          '</div>' +
+          '<div class="nextup__what">' +
+            '<span class="nextup__eyebrow">Next up</span>' +
+            '<b class="nextup__title">' + esc(next.title || "Academy event") + '</b>' +
+            '<span class="nextup__when">' + esc(fmtDateFull(next.date)) + (next.start ? " · " + esc(fmtTime(next.start)) : "") +
+              (next.location ? " · " + esc(next.location) : "") + '</span>' +
+          '</div>' +
+          '<button class="btn btn--sm nextup__btn" data-action="goto" data-goto="schedule">See the schedule</button>' +
+        '</section>'
+      : "";
+
+    host.innerHTML = intro + nextUp + nav + standard + admin;
+    tickNextUp();
+  }
+  // Whole days from today to an ISO date (0 = today).
+  function daysUntil(d) {
+    var a = new Date(today() + "T00:00:00"), b = new Date(d + "T00:00:00");
+    return Math.max(0, Math.round((b - a) / 86400000));
+  }
+  // Under a day out, the readout switches to hours so "0 days" never shows.
+  var nextUpTimer = null;
+  function tickNextUp() {
+    clearInterval(nextUpTimer);
+    var el = $(".nextup__count"); if (!el) return;
+    var paint = function () {
+      var at = new Date(el.getAttribute("data-countdown")), ms = at - Date.now();
+      var n, unit;
+      if (ms > 0 && ms < 86400000) { n = Math.max(1, Math.ceil(ms / 3600000)); unit = n === 1 ? "hour" : "hours"; }
+      else if (ms <= 0) { n = "Today"; unit = ""; }
+      else { var d = daysUntil(el.getAttribute("data-countdown").slice(0, 10)); n = d; unit = d === 1 ? "day" : "days"; }
+      $(".nextup__num", el).textContent = n; $(".nextup__unit", el).textContent = unit;
+    };
+    paint();
+    nextUpTimer = setInterval(function () { if (document.body.contains(el)) paint(); else clearInterval(nextUpTimer); }, 60000);
   }
   // A scoreboard shows figures. It does not show fill states — the meter under
   // each cell restated the number directly above it and was the thing making

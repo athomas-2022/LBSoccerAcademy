@@ -117,6 +117,8 @@ h1,h2,h3,h4{line-height:1.2;font-weight:700}
 .topbar__actions{margin-left:auto;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
 .view{padding:clamp(1rem,3vw,2rem);display:none}
 .view.is-active{display:block;animation:fade .2s var(--ease)}
+/* Views take focus on navigation for screen readers; no ring around the whole page. */
+.view:focus{outline:none}
 @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){
   .view.is-active{animation:none}
@@ -204,6 +206,21 @@ body.is-authed .authgate{display:none}
 
 /* Rows rather than four matching cards — these are four different places with
    different amounts to say, and the meta column is what makes them scannable. */
+/* Next-up readout: Octin numerals like a scoreboard, one date that matters. */
+.nextup{display:flex;align-items:center;gap:1.1rem;flex-wrap:wrap;margin:0 0 1.2rem;padding:1rem 1.15rem;
+  border-radius:var(--r-lg);color:#fff;
+  background:linear-gradient(135deg,var(--blue-700),var(--blue-900) 70%)}
+.nextup__count{display:flex;align-items:baseline;gap:.35rem;padding-right:1.1rem;border-right:1px solid oklch(1 0 0 / .18)}
+.nextup__num{font-family:"Octin Sports",var(--font);font-weight:400;font-size:clamp(2.4rem,5vw,3.2rem);line-height:.9;
+  font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.nextup__unit{font-size:var(--fs-sm);font-weight:700;color:oklch(0.88 .05 255);text-transform:uppercase;letter-spacing:.06em}
+.nextup__what{display:grid;gap:.1rem;flex:1 1 14rem;min-width:0}
+.nextup__eyebrow{font-size:var(--fs-xs);font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:oklch(0.82 .09 240)}
+.nextup__title{font-size:var(--fs-base);font-weight:800}
+.nextup__when{font-size:var(--fs-sm);font-weight:500;color:oklch(0.9 .03 255)}
+.nextup__btn{margin-left:auto;background:#fff;color:var(--lb-navy);border-color:#fff}
+.nextup__btn:hover{background:var(--blue-100)}
+@media (max-width:520px){.nextup__count{border-right:0;padding-right:0}.nextup__btn{margin-left:0;width:100%}}
 .hubnav{list-style:none;margin:0 0 1.6rem;padding:0;display:grid;gap:.5rem}
 .hubnav__row{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;
   padding:.9rem 1rem;background:var(--surface);border:1px solid var(--line);
@@ -491,6 +508,7 @@ table.roster{width:100%;border-collapse:collapse;min-width:640px}
 .team-summary{display:flex;align-items:center;gap:1.4rem;flex-wrap:wrap;margin-bottom:1.2rem}
 .team-stat{font-size:var(--fs-sm);color:var(--ink-2);font-weight:600}
 .team-stat b{font-size:1.5rem;color:var(--accent);font-weight:900;margin-right:.2rem}
+.team-lede .att-sync{margin:.3rem 0 0}
 .team-lede{flex:1 1 16rem;font-size:var(--fs-sm);color:var(--ink-3);font-weight:500;min-width:12rem}
 .team-list{display:grid;gap:.9rem;grid-template-columns:1fr}
 @media (min-width:52rem){.team-list{grid-template-columns:1fr 1fr}}
@@ -869,6 +887,7 @@ button.pill:hover{filter:brightness(.96)}
 .toast{position:fixed;bottom:1.2rem;left:50%;transform:translate(-50%,120%);background:var(--lb-navy);color:#fff;
   padding:.7rem 1.1rem;border-radius:var(--r-md);font-weight:600;font-size:var(--fs-sm);box-shadow:var(--shadow-pop);
   z-index:var(--z-toast);transition:transform .3s var(--ease);display:flex;align-items:center;gap:.6rem;max-width:90vw}
+.toast:not(.is-show){visibility:hidden;transition:transform .3s var(--ease),visibility 0s linear .3s}
 .toast.is-show{transform:translate(-50%,0)}
 .toast .u{color:var(--lb-gray);text-decoration:underline;cursor:pointer;font-weight:700}
 

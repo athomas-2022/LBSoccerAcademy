@@ -228,7 +228,9 @@ p{text-wrap:pretty}
     linear-gradient(90deg,oklch(0.238 .075 254 / .95) 0%,oklch(0.238 .075 254 / .86) 34%,oklch(0.238 .075 254 / .35) 64%,oklch(0.238 .075 254 / .12) 100%)}
 .hero.has-film .hero__film{opacity:1}
 .hero__pitch,.hero__eagle,.hero__mark{transition:opacity .8s var(--ease)}
-.hero.has-film .hero__pitch,.hero.has-film .hero__eagle,.hero.has-film .hero__mark{opacity:0}
+/* The crest stays on over the film; only the drawn pitch and block mark give way. */
+.hero.has-film .hero__pitch,.hero.has-film .hero__mark{opacity:0}
+.hero.has-film .hero__eagle{filter:drop-shadow(0 18px 40px oklch(0.10 .04 255 / .7))}
 .hero.has-film .hero__lede{text-shadow:0 2px 18px oklch(0.15 .05 255 / .55)}
 @media (max-width:820px){
   .hero__film::after{background:linear-gradient(180deg,oklch(0.238 .075 254 / .72) 0%,oklch(0.238 .075 254 / .84) 45%,oklch(0.238 .075 254 / .9) 100%)}
