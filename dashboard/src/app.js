@@ -91,6 +91,30 @@
   // Bands mirror RES_AGES so an explainer tagged "3–5" lands under Rising.
   // Sourced from Black Swamp Soccer League's published Playing Guidelines
   // (one PDF per division, linked from the league site). BSSL starts at U8.
+  // Rules at a glance: the same facts as the LAW_BANDS notes below, as a
+  // sideline table. Edit both together. "—" = the notes don't say.
+  var LAW_GLANCE = {
+    cols: ["Players", "Game", "Ball", "Offside", "Build-out line", "Keeper punts", "Headers"],
+    rows: [
+      { age: "U6",  cells: ["4v4, no keeper", "4 × 5–6 min", "—", "—", "—", "No keeper", "No"] },
+      { age: "U8",  cells: ["6v6", "2 × 20 min", "Size 3", "—", "—", "No", "No"] },
+      { age: "U10", cells: ["7v7", "2 × 25 min", "Size 4", "Yes", "Yes", "No", "No"] },
+      { age: "U12", cells: ["9v9", "2 × 30 min", "Size 4", "Yes", "No", "Yes", "No"] },
+      { age: "U15", cells: ["11v11", "2 × 35 min", "Size 5", "Yes", "No", "Yes", "Yes"] }
+    ]
+  };
+  function lawGlance() {
+    var yn = function (v) { return v === "Yes" ? '<td class="g-yes">Yes</td>' : v === "No" ? '<td class="g-no">No</td>' : '<td>' + esc(v) + '</td>'; };
+    return '<section class="glance" aria-labelledby="glanceH">' +
+      '<div class="glance__head"><h3 class="glance__h" id="glanceH">Rules at a glance</h3>' +
+        '<span class="glance__sub">Every age: everyone plays at least half of each game.</span></div>' +
+      '<div class="glance__scroll" tabindex="0" role="region" aria-label="Rules by age, scrolls sideways on a phone"><table class="glance__table">' +
+        '<thead><tr><th scope="col">Age</th>' + LAW_GLANCE.cols.map(function (c) { return '<th scope="col">' + esc(c) + '</th>'; }).join("") + '</tr></thead>' +
+        '<tbody>' + LAW_GLANCE.rows.map(function (r) {
+          return '<tr><th scope="row">' + esc(r.age) + '</th>' + r.cells.map(function (c, i) { return i >= 3 ? yn(c) : '<td>' + esc(c) + '</td>'; }).join("") + '</tr>';
+        }).join("") + '</tbody></table></div>' +
+    '</section>';
+  }
   var LAW_BANDS = [
     { key: "all", title: "Every age", note: "True wherever we play. Every player must play at least 50% of each game. Referees can card coaches the same way they card players, and a purposeful header is banned until U15." },
     { key: "u6",  title: "U6", note: "Our own in-house division — Black Swamp starts at U8, so these are LB's rules, not the league's. 30 min practice then four 5–6 min quarters (five 5s if both coaches agree). 4v4, no goalie, roughly two up and two back. Coaches ref, nobody keeps score, 10 games." },
@@ -444,6 +468,8 @@
   function initAuth() {
     if (DEMO) {
       state = demoState(); save = function () {};
+      // Two library items count as arriving since this coach's last visit.
+      seenMem = {}; state.resources.forEach(function (r, i) { seenMem[r.id] = i < 2 ? today() : "0"; });
       AUTH.enabled = DEMO === "coach"; AUTH.owner = false; AUTH.ready = true;
       AUTH.email = DEMO === "coach" ? "coach@example.com" : ""; AUTH.name = "Demo " + DEMO;
       hideGate(); renderTopbar(); renderView(); toast("Demo mode — sample data, nothing saved.");
@@ -691,6 +717,7 @@
   function setView(v) {
     ui.view = v;
     $$(".side__link").forEach(function (b) { b.setAttribute("aria-current", String(b.dataset.view === v)); });
+    $$(".tabbar__link").forEach(function (b) { b.setAttribute("aria-current", b.dataset.goto === v ? "page" : "false"); });
     $$(".view").forEach(function (s) { s.classList.remove("is-active"); });
     // Guarded: a removed view (athletes) has no section to activate, and an
     // unguarded lookup here would throw rather than fall back.
@@ -765,11 +792,13 @@
     var nav = '<ul class="hubnav">' +
       dest("training", "Training library",
         "Sessions, drills and the four-beat practice shape — what a good Eagles session looks like.",
-        LIBS.training.plan.length ? LIBS.training.plan.filter(function (p) { return planDone(LIBS.training, p); }).length + " of " + LIBS.training.plan.length + " made"
-          : (training.length ? training.length + (training.length === 1 ? " resource" : " resources") : "nothing yet")) +
+        (newCount("training") ? newCount("training") + " new · " : "") +
+        (LIBS.training.plan.length ? LIBS.training.plan.filter(function (p) { return planDone(LIBS.training, p); }).length + " of " + LIBS.training.plan.length + " made"
+          : (training.length ? training.length + (training.length === 1 ? " resource" : " resources") : "nothing yet"))) +
       dest("laws", "Laws of the Game",
         "How the game is called at U6 through U15 — offside, restarts, the build-out line, no headers until U15.",
-        laws.length ? laws.length + (laws.length === 1 ? " explainer" : " explainers") : "nothing yet") +
+        (newCount("laws") ? newCount("laws") + " new · " : "") +
+        (laws.length ? laws.length + (laws.length === 1 ? " explainer" : " explainers") : "nothing yet")) +
       dest("schedule", "Schedule",
         "Coach clinics and showcases, added to the shared calendar so they land on your phone.",
         upcoming.length ? "next " + fmtDate(upcoming[0].date) : "nothing booked") +
@@ -1305,6 +1334,11 @@
           '<div class="ev-chips">' + chips + '</div>' +
           (e.note ? '<p class="ev-note">' + esc(e.note) + '</p>' : "") +
         '</div>' +
+        (e.date >= td ? '<div class="ev-card__cal">' +
+          '<a class="btn btn--ghost btn--sm" href="' + esc(gcalUrl(e)) + '" target="_blank" rel="noopener">' +
+            '<svg class="ic"><use href="#ic-cal"/></svg>Google Calendar</a>' +
+          '<button class="btn btn--ghost btn--sm" data-action="event-ics" data-id="' + esc(e.id) + '">Apple / Outlook</button>' +
+        '</div>' : "") +
         '<div class="ev-card__actions owner-only">' +
           '<button class="btn btn--primary btn--sm" data-action="clinic-attendance" data-id="' + e.id + '"><svg class="ic"><use href="#ic-attend"/></svg>Attendance</button>' +
           '<button class="btn btn--ghost btn--sm" data-action="edit-event" data-id="' + e.id + '">Edit</button>' +
@@ -1536,6 +1570,34 @@
       return true;
     }).sort(function (a, b) { return (a.type === "video" ? 0 : 1) - (b.type === "video" ? 0 : 1) || String(a.title).localeCompare(String(b.title)); });
   }
+  // "New" without a server date: each browser remembers when it first saw a
+  // library item. The first visit files everything as already seen, so only
+  // what arrives after that is flagged, for 14 days.
+  var SEEN_KEY = "lbsa.seenres", NEW_DAYS = 14, seenMem = null;
+  function seenMap() {
+    if (seenMem) return seenMem;
+    try { seenMem = JSON.parse(localStorage.getItem(SEEN_KEY) || "null"); } catch (e) { seenMem = null; }
+    if (!seenMem || typeof seenMem !== "object") {
+      seenMem = {};
+      state.resources.forEach(function (r) { seenMem[r.id] = "0"; });
+      saveSeen();
+    }
+    return seenMem;
+  }
+  function saveSeen() { if (DEMO) return; try { localStorage.setItem(SEEN_KEY, JSON.stringify(seenMem)); } catch (e) {} }
+  function noteSeen() {
+    var m = seenMap(), td = today(), changed = false;
+    state.resources.forEach(function (r) { if (!m[r.id]) { m[r.id] = td; changed = true; } });
+    if (changed) saveSeen();
+  }
+  function isNew(r) {
+    var first = seenMap()[r.id];
+    if (!first || first === "0") return false;
+    return daysBetween(first, today()) < NEW_DAYS;
+  }
+  function daysBetween(a, b) { return Math.round((new Date(b + "T00:00:00") - new Date(a + "T00:00:00")) / 86400000); }
+  function newCount(cat) { noteSeen(); return resourcesIn(cat).filter(isNew).length; }
+
   function resCard(r) {
     var ty = resType(r.type), isVideo = r.type === "video";
     var thumb = resThumb(r), act = isVideo ? "play-resource" : "open-resource";
@@ -1555,6 +1617,7 @@
       : '<span class="res-used res-used--none">No coaches yet</span>') : "";
     return '<article class="res-card" data-action="' + act + '" data-id="' + r.id + '">' +
       thumbHtml +
+      (isNew(r) ? '<span class="res-new">New</span>' : "") +
       '<div class="res-body">' +
         (ages ? '<div class="res-ages">' + ages + '</div>' : "") +
         '<h3 class="res-title">' + esc(r.title) + '</h3>' +
@@ -1575,6 +1638,7 @@
     var lib = libOf(cat), f = libFilters(cat);
     var host = $(cat === "laws" ? "#view-laws" : "#view-training");
     if (!host) return;
+    noteSeen();
     var syncNote = SIGNUPS_URL ? '<span class="att-sync">Shared with every signed-in coach</span>' : '<span class="att-sync att-sync--off">This device only — connect the Sheet to share with coaches</span>';
     // Coach-facing house rule: it sits above the library so every coach sees it
     // before they take a plan off the shelf. It is about how practice is run, so
@@ -1707,7 +1771,7 @@
       '</section>';
     }
 
-    host.innerHTML = syncBanner("resources", "library") + principle + summary + subtabs + toolbar + coming + grid;
+    host.innerHTML = syncBanner("resources", "library") + principle + (cat === "laws" ? lawGlance() : "") + summary + subtabs + toolbar + coming + grid;
     var s = host.querySelector("#resSearch");
     if (s) s.addEventListener("input", function () { f.q = this.value; var pos = this.selectionStart;
       renderLibrary(cat); var s2 = host.querySelector("#resSearch"); if (s2) { s2.focus(); try { s2.setSelectionRange(pos, pos); } catch (e) {} } });
@@ -1995,6 +2059,7 @@
     MODALS[name] = !!open;
     var shell = document.querySelector(".app");
     if (shell) shell.inert = MODALS.drawer || MODALS.player;
+    var tabs = document.querySelector(".tabbar"); if (tabs) tabs.inert = MODALS.drawer || MODALS.player;
   }
 
   function showDrawer(title, html) {

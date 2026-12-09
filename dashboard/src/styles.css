@@ -980,3 +980,49 @@ button.pill:hover{filter:brightness(.96)}
    public site. Octin has one weight, so 400 (anything else fakes a bold). */
 .topbar__titles h1{font-family:var(--display);font-weight:400;text-transform:uppercase;
   font-size:clamp(1.55rem,2.6vw,1.9rem);letter-spacing:.01em;line-height:1.05}
+
+/* ============ EVENT CALENDAR BUTTONS ============ */
+.ev-card__cal{display:flex;gap:.45rem;flex-wrap:wrap;flex:1 1 100%;order:3}
+.ev-card__cal .btn{display:inline-flex;align-items:center;gap:.35rem;text-decoration:none}
+.ev-card__cal .ic{width:15px;height:15px}
+
+/* ============ NEW BADGE ============ */
+.res-card{position:relative}
+.res-new{position:absolute;top:.6rem;left:.6rem;z-index:2;font-size:var(--fs-xs);font-weight:800;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--lb-navy);background:#fff;border-radius:var(--r-pill);padding:.18rem .55rem;
+  box-shadow:0 2px 8px oklch(0.2 .05 255 / .25)}
+
+/* ============ RULES AT A GLANCE (Laws) ============ */
+.glance{margin:0 0 1.3rem;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);
+  box-shadow:var(--shadow-sm);overflow:hidden}
+.glance__head{display:flex;align-items:baseline;justify-content:space-between;gap:.4rem 1rem;flex-wrap:wrap;padding:.9rem 1.1rem .6rem}
+.glance__h{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:1.25rem;letter-spacing:.01em;color:var(--ink)}
+.glance__sub{font-size:var(--fs-sm);color:var(--ink-3);font-weight:600}
+.glance__scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.glance__scroll:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.glance__table{width:100%;border-collapse:collapse;font-size:var(--fs-sm);min-width:640px}
+.glance__table th,.glance__table td{padding:.6rem .8rem;text-align:left;border-top:1px solid var(--line);white-space:nowrap}
+.glance__table thead th{font-size:var(--fs-xs);text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);font-weight:800;
+  background:var(--surface-2);border-top:0}
+.glance__table tbody th{font-family:var(--display);font-weight:400;font-size:1.15rem;color:var(--accent);
+  position:sticky;left:0;background:var(--surface);box-shadow:1px 0 0 var(--line)}
+.glance__table td{color:var(--ink);font-weight:600}
+.glance__table .g-yes{color:var(--lb-blue);font-weight:800}
+.glance__table .g-no{color:var(--ink-3)}
+
+/* ============ PHONE TAB BAR ============ */
+.tabbar{display:none}
+@media (max-width:900px){
+  .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--sidebar);
+    border-top:1px solid oklch(1 0 0 / .1);padding:.3rem .25rem calc(.3rem + env(safe-area-inset-bottom,0px))}
+  .tabbar__link{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:.2rem;padding:.4rem .1rem;
+    min-height:52px;border:0;border-radius:10px;background:transparent;color:oklch(0.80 .03 255);
+    font:inherit;font-size:.68rem;font-weight:700;cursor:pointer}
+  .tabbar__link .ic{width:21px;height:21px}
+  .tabbar__link span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tabbar__link[aria-current="page"]{color:#fff;background:oklch(1 0 0 / .1)}
+  .tabbar__link:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+  /* room for the bar, and keep toasts above it */
+  .main{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+  .toast{bottom:calc(80px + env(safe-area-inset-bottom,0px))}
+}
