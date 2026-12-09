@@ -15,7 +15,7 @@
 <link rel="preload" href="assets/fonts/Montserrat-SemiBold.woff2" as="font" type="font/woff2" crossorigin />
 <!-- Bump ?v= whenever styles.css or app.js change: GitHub Pages caches them for
      10 minutes, and a stale copy next to new HTML breaks the page. -->
-<link rel="stylesheet" href="styles.css?v=20261209c" />
+<link rel="stylesheet" href="styles.css?v=20261209d" />
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -63,6 +63,13 @@
 
 <!-- ============ HERO ============ -->
 <section class="hero" aria-labelledby="hero-h">
+  <!-- Drone loop of a summer session on the Eagles turf. app.js picks the wide or
+       tall cut and fades it in once it can play; without it the blue hero stands. -->
+  <div class="hero__film" aria-hidden="true">
+    <video muted loop playsinline preload="none"
+      data-wide="assets/video/field-orbit.mp4" data-wide-poster="assets/video/field-orbit-poster.webp"
+      data-tall="assets/video/field-orbit-tall.mp4" data-tall-poster="assets/video/field-orbit-tall-poster.webp"></video>
+  </div>
   <svg class="hero__pitch" viewBox="0 0 1050 680" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#fff" stroke-width="3" aria-hidden="true">
     <rect x="24" y="24" width="1002" height="632"/>
     <line x1="525" y1="24" x2="525" y2="656"/>
@@ -117,6 +124,13 @@
     <source type="image/webp" srcset="assets/photos/field-day-sm.webp 1000w, assets/photos/field-day.webp 2000w" sizes="100vw" />
     <img src="assets/photos/field-day.jpg" srcset="assets/photos/field-day-sm.jpg 1000w, assets/photos/field-day.jpg 2000w" sizes="100vw" width="2000" height="749" decoding="async" alt="Kids of many ages in yellow, blue, red and green pinnies spread across the Liberty-Benton grass field at a session, with the district's red barn and tree line behind." />
   </picture>
+  <!-- Depth layers cut from the same photo (sky / tree line + kids / near grass).
+       app.js loads them and lets them drift a few pixels apart as the band passes. -->
+  <div class="fieldband__layers" aria-hidden="true">
+    <img data-src="assets/photos/field-day-sky.webp" data-k="sky" alt="" />
+    <img data-src="assets/photos/field-day-mid.webp" data-k="mid" alt="" />
+    <img data-src="assets/photos/field-day-front.webp" data-k="front" alt="" />
+  </div>
   <div class="fieldband__scrim" aria-hidden="true"></div>
   <div class="wrap fieldband__inner">
     <p class="fieldband__place">Liberty-Benton</p>
@@ -454,6 +468,14 @@
       <h3 class="eway__subhead"><span class="eway__kicker">The session shape</span> Same four beats, any age</h3>
       <!-- --share on each beat is its slice of the session, and it sizes the meter
            above that beat. Keep it equal to the percentage printed beside it. -->
+      <!-- The practice clock: app.js shows it and links it to the beats below
+           (a swipeable reel on phones). Shares match the --share values. -->
+      <div class="session-clock" role="group" aria-label="The session, beat by beat" hidden>
+        <button type="button" style="--share:15" aria-label="Beat 1, Arrival: 15% of the session"><span>Arrival</span><b>15%</b></button>
+        <button type="button" style="--share:20" aria-label="Beat 2, Teach: 20% of the session"><span>Teach</span><b>20%</b></button>
+        <button type="button" style="--share:40" aria-label="Beat 3, Compete: 40% of the session"><span>Compete</span><b>40%</b></button>
+        <button type="button" style="--share:25" aria-label="Beat 4, Finish: 25% of the session"><span>Finish</span><b>25%</b></button>
+      </div>
       <ol class="eway-flow">
         <li class="beat" style="--share:15">
           <span class="beat__no">Beat 1 · Arrival</span>
@@ -480,6 +502,11 @@
           <p>End on a game they own. Light touch — let them play, celebrate the brave, send them home wanting more.</p>
         </li>
       </ol>
+      <div class="session-nav" hidden>
+        <button type="button" class="climb__arrow" data-dir="-1" aria-label="Previous beat"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+        <span class="session-nav__count" aria-hidden="true"><b>1</b> / 4</span>
+        <button type="button" class="climb__arrow climb__arrow--next" data-dir="1" aria-label="Next beat"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
       <p class="eway-principle">More ball, less talk. When in doubt, roll another ball out and coach inside the game.</p>
     </div>
 
@@ -800,8 +827,9 @@
       </div>
     </nav>
   </div>
+  <!-- Sized by app.js to run exactly edge to edge of the wrap at every width. -->
+  <div class="wrap footer__wordwrap"><p class="footer__word">Go Eagles.</p></div>
   <div class="wrap footer__base">
-    <p class="footer__go">Go Eagles.</p>
     <p class="footer__legal">© <span id="year">2026</span> Liberty-Benton Eagles Soccer · Nobody turned away.</p>
   </div>
 </footer>
@@ -812,7 +840,7 @@
   <a class="btn btn--sky" href="#register">Coach with us</a>
 </div>
 
-<script src="app.js?v=20261209c"></script>
+<script src="app.js?v=20261209d"></script>
 <!-- Cloudflare Web Analytics --><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "ed7cfb9ba70043e5876e01f2935b2ad9"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

@@ -128,6 +128,160 @@
     revealTargets.forEach(function (el) { io.observe(el); });
   }
 
+  // ---- Hero film ------------------------------------------------------
+  // Loads the drone loop only with JS: the tall cut on phones, the wide one
+  // elsewhere. Reduced motion or Save-Data gets the still frame instead.
+  var film = $(".hero__film video");
+  if (film) {
+    var hero = film.closest(".hero");
+    var tall = window.matchMedia("(max-width: 820px)").matches;
+    var saveData = navigator.connection && navigator.connection.saveData;
+    film.poster = film.getAttribute(tall ? "data-tall-poster" : "data-wide-poster");
+    var show = function () { hero.classList.add("has-film"); };
+    if (reduceMotion || saveData) {
+      var still = new Image();
+      still.onload = show;
+      still.src = film.poster;
+    } else {
+      // H.264 where the browser has it, the VP9 WebM twin where it doesn't.
+      var h264 = film.canPlayType('video/mp4; codecs="avc1.640028"');
+      film.src = film.getAttribute(tall ? "data-tall" : "data-wide").replace(/\.mp4$/, h264 ? ".mp4" : ".webm");
+      film.addEventListener("playing", show, { once: true });
+      var p = film.play();
+      if (p && p.catch) p.catch(function () {});
+    }
+  }
+
+  // ---- Footer wordmark: fit edge to edge -----------------------------
+  // Measure at a probe size and scale to the wrap, so it never overflows or
+  // falls short whatever the font metrics or screen width.
+  var word = $(".footer__word");
+  if (word) {
+    var fitWord = function () {
+      var parent = word.parentElement;
+      word.style.fontSize = "100px";
+      var natural = word.offsetWidth;
+      if (natural > 0) word.style.fontSize = (100 * parent.clientWidth / natural - 0.5).toFixed(2) + "px";
+    };
+    fitWord();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitWord);
+    if ("ResizeObserver" in window) new ResizeObserver(fitWord).observe(word.parentElement);
+    else window.addEventListener("resize", fitWord);
+  }
+
+  // ---- E·A·G·L·E·S: letter by letter ---------------------------------
+  var vision = $(".vision");
+  var spell = vision && $(".vision__spell", vision);
+  if (spell && !reduceMotion && "IntersectionObserver" in window) {
+    var n = 0;
+    spell.innerHTML = spell.textContent.split("").map(function (ch) {
+      if (ch === "·") return "<span class=\"ch dot\" style=\"--n:" + (n - 0.5) + "\">·</span>";
+      return "<span class=\"ch\" style=\"--n:" + (n++) + "\">" + ch + "</span>";
+    }).join("");
+    $$(".vline__letter", vision).forEach(function (l, i) { l.style.setProperty("--n", String(i)); });
+    vision.classList.add("will-spell");
+    var vio = new IntersectionObserver(function (entries) {
+      if (entries[0].isIntersecting) { vision.classList.add("is-spelled"); vio.disconnect(); }
+    }, { rootMargin: "0px 0px -15% 0px" });
+    vio.observe(vision);
+  }
+
+  // ---- Field photo depth ---------------------------------------------
+  // Three layers cut from the photo drift apart by a few pixels as the band
+  // passes through the screen: sky slowest, near grass fastest. Ambient only;
+  // nothing pins. Skipped under reduced motion (the plain photo stays).
+  var band = $(".fieldband");
+  var layerBox = band && $(".fieldband__layers", band);
+  if (layerBox && !reduceMotion) {
+    var layerImgs = $$("img", layerBox);
+    var SPEED = { sky: 26, mid: 0, front: -34 }; // px of travel across the band's pass
+    var loaded = 0, bTick = false;
+    var placeLayers = function () {
+      bTick = false;
+      var r = band.getBoundingClientRect(), vh = window.innerHeight;
+      if (r.bottom < 0 || r.top > vh) return;
+      var t = Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height))) - 0.5;
+      layerImgs.forEach(function (im) {
+        im.style.transform = "translate3d(0," + (t * SPEED[im.getAttribute("data-k")]).toFixed(1) + "px,0) scale(1.1)";
+      });
+    };
+    var onBandScroll = function () { if (!bTick) { bTick = true; requestAnimationFrame(placeLayers); } };
+    layerImgs.forEach(function (im) {
+      im.onload = function () {
+        if (++loaded === layerImgs.length) {
+          placeLayers();
+          band.classList.add("is-layered");
+          window.addEventListener("scroll", onBandScroll, { passive: true });
+          window.addEventListener("resize", onBandScroll);
+        }
+      };
+      im.src = im.getAttribute("data-src");
+    });
+  }
+
+  // ---- Practice clock + beat reel ------------------------------------
+  // One strip shows the session's four beats at their real shares; tapping a
+  // segment highlights that beat. On phones the beats become a swipeable
+  // reel (native horizontal scroll, never the page) kept in step with it.
+  var flow = $(".eway-flow");
+  var clock = $(".session-clock");
+  if (flow && clock) {
+    var beats = $$(".beat", flow);
+    var segs = $$("button", clock);
+    var sNav = $(".session-nav");
+    var sCount = sNav && $(".session-nav__count b", sNav);
+    var sPrev = sNav && $('[data-dir="-1"]', sNav);
+    var sNext = sNav && $('[data-dir="1"]', sNav);
+    var phoneMq = window.matchMedia("(max-width: 34rem)");
+    var beatNow = 0, syncing = false;
+
+    var markBeat = function (i) {
+      beatNow = i;
+      beats.forEach(function (b, k) { b.classList.toggle("is-active", k === i); });
+      segs.forEach(function (s, k) {
+        s.classList.toggle("is-on", k === i);
+        s.setAttribute("aria-pressed", String(k === i));
+      });
+      if (sCount) sCount.textContent = String(i + 1);
+      if (sPrev) { sPrev.disabled = i === 0; sNext.disabled = i === beats.length - 1; }
+    };
+    var showBeat = function (i) {
+      i = Math.max(0, Math.min(beats.length - 1, i));
+      markBeat(i);
+      if (phoneMq.matches) {
+        syncing = true;
+        // Distance from the first card is the scroll offset that snaps card i to the start.
+        flow.scrollTo({ left: beats[i].offsetLeft - beats[0].offsetLeft, behavior: reduceMotion ? "auto" : "smooth" });
+        setTimeout(function () { syncing = false; }, 600);
+      }
+    };
+    segs.forEach(function (s, i) { s.addEventListener("click", function () { showBeat(i); }); });
+    if (sPrev) {
+      sPrev.addEventListener("click", function () { showBeat(beatNow - 1); });
+      sNext.addEventListener("click", function () { showBeat(beatNow + 1); });
+    }
+    // Swiping the reel moves the clock to the card that's in front.
+    var sTick = false;
+    flow.addEventListener("scroll", function () {
+      if (syncing || sTick || !phoneMq.matches) return;
+      sTick = true;
+      requestAnimationFrame(function () {
+        sTick = false;
+        var left = flow.getBoundingClientRect().left, best = 0, bestD = Infinity;
+        beats.forEach(function (b, k) {
+          var d = Math.abs(b.getBoundingClientRect().left - left);
+          if (d < bestD) { bestD = d; best = k; }
+        });
+        if (best !== beatNow) markBeat(best);
+      });
+    }, { passive: true });
+
+    flow.classList.add("is-reel");
+    clock.hidden = false;
+    if (sNav) sNav.hidden = false;
+    markBeat(0);
+  }
+
   // ---- The climb: arrows walk a ball up the ladder ------------------
   // A normal-height section, never pinned, so visitors can scroll straight
   // past. The arrows, the four stage bars, the board's nodes, a swipe on the
