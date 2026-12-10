@@ -91,9 +91,43 @@ var EVENT_HEADERS = ["Id", "Title", "Date", "Start", "End", "Location",
 // ================================================================
 function authEnabled_() { return !!CONFIG.CLIENT_ID; }
 
-// Validate a Google Identity Services ID token and return {email,name} or null.
+// ---- 30-day sessions ("Keep me signed in") --------------------------------
+// Google's ID token lasts an hour. When a coach ticks "Keep me signed in for
+// 30 days", the dashboard trades a fresh Google token for this server-signed
+// pass: "lbs1.<payload>.<signature>", payload {email,name,exp}. It is checked
+// here with an HMAC — no call to Google — and the approved list is still
+// checked on EVERY request, so removing someone's email locks them out at once.
+// To sign everyone out, delete the SESSION_SECRET script property.
+var SESSION_DAYS = 30;
+function sessionSecret_() {
+  var props = PropertiesService.getScriptProperties();
+  var s = props.getProperty("SESSION_SECRET");
+  if (!s) { s = Utilities.getUuid() + Utilities.getUuid(); props.setProperty("SESSION_SECRET", s); }
+  return s;
+}
+function b64u_(bytesOrStr) { return Utilities.base64EncodeWebSafe(bytesOrStr).replace(/=+$/, ""); }
+function sessionSig_(payload) { return b64u_(Utilities.computeHmacSha256Signature(payload, sessionSecret_())); }
+function makeSession_(email, name) {
+  var exp = Math.floor(Date.now() / 1000) + SESSION_DAYS * 86400;
+  var payload = b64u_(JSON.stringify({ email: email, name: name || "", exp: exp }));
+  return "lbs1." + payload + "." + sessionSig_(payload);
+}
+function verifySession_(token) {
+  var parts = String(token).split(".");
+  if (parts.length !== 3 || parts[0] !== "lbs1") return null;
+  if (sessionSig_(parts[1]) !== parts[2]) return null;
+  try {
+    var p = JSON.parse(Utilities.newBlob(Utilities.base64DecodeWebSafe(parts[1])).getDataAsString());
+    if (!p.email || !p.exp || p.exp * 1000 < Date.now()) return null;
+    return { email: String(p.email).toLowerCase(), name: p.name || "", session: true };
+  } catch (e) { return null; }
+}
+
+// Validate a Google Identity Services ID token (or a 30-day pass) and return
+// {email,name} or null.
 function verifyToken_(token) {
   if (!token) return null;
+  if (String(token).indexOf("lbs1.") === 0) return verifySession_(token);
   try {
     var resp = UrlFetchApp.fetch("https://oauth2.googleapis.com/tokeninfo?id_token=" + encodeURIComponent(token),
       { muteHttpExceptions: true });
@@ -124,7 +158,7 @@ function authOf_(token) {
   if (!authEnabled_()) return { email: "", owner: true, approved: true, open: true };
   var v = verifyToken_(token);
   if (!v) return null;
-  return { email: v.email, name: v.name, owner: isOwner_(v.email), approved: isApproved_(v.email) };
+  return { email: v.email, name: v.name, session: !!v.session, owner: isOwner_(v.email), approved: isApproved_(v.email) };
 }
 // ---- access requests -------------------------------------------------------
 // A pending sign-in used to return "pending" and vanish: nothing written, nobody
@@ -516,6 +550,9 @@ function doGet(e) {
     signups: signups, attendance: attendance, events: events, finances: finances, resources: resources };
   if (out.owner) { out.access = accessEmails_(); out.owners = owners_(); out.usage = usageLog_();
                    out.requests = accessRequests_(); }
+  // "Keep me signed in": only a real Google sign-in earns a pass, so a pass
+  // can't renew itself — after 30 days it's one more Google click.
+  if (authEnabled_() && auth && !auth.session && e.parameter.remember === "1") out.session = makeSession_(auth.email, auth.name);
   return json_(out);
 }
 

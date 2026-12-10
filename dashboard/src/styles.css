@@ -143,6 +143,10 @@ body.is-authed .authgate{display:none}
 .authgate__title{font-size:var(--fs-xl);font-weight:800;color:var(--ink);margin:.1rem 0 .5rem}
 .authgate__msg{font-size:var(--fs-sm);color:var(--ink-2);font-weight:500;margin-bottom:1.1rem;min-height:1.2em}
 .authgate__btn{display:flex;justify-content:center;min-height:44px}
+.authgate__remember{display:inline-flex;align-items:center;gap:.5rem;margin-top:.9rem;min-height:44px;
+  font-size:var(--fs-sm);color:var(--ink-2);font-weight:500;cursor:pointer;user-select:none}
+.authgate__remember input{width:18px;height:18px;margin:0;accent-color:var(--accent);cursor:pointer}
+.authgate__remember[hidden]{display:none}
 .authgate__pending{margin-top:.4rem;font-size:var(--fs-sm);color:var(--ink-2);font-weight:500}
 .authgate__pending b{color:var(--ink)}
 .authgate__pending .btn{margin-top:.9rem}

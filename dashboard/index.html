@@ -7,7 +7,7 @@
 <meta name="description" content="Run the LB Soccer Academy: the coach-affiliation hub, athlete map, and the clinic & showcase schedule with coach attendance." />
 <meta name="theme-color" content="#0A2540" />
 <link rel="icon" href="../assets/logos/clipboard-favicon.svg" />
-<link rel="stylesheet" href="src/styles.css?v=20261209j" />
+<link rel="stylesheet" href="src/styles.css?v=20261210a" />
 <script src="https://accounts.google.com/gsi/client" async></script>
 </head>
 <body>
@@ -43,6 +43,10 @@
     <h1 class="authgate__title">Coach's Dashboard</h1>
     <p class="authgate__msg" id="authMsg">Sign in to continue.</p>
     <div class="authgate__btn" id="authBtn"></div>
+    <label class="authgate__remember" id="authRememberRow">
+      <input type="checkbox" id="authRemember" />
+      <span>Keep me signed in for 30 days</span>
+    </label>
     <div class="authgate__pending" id="authPending" hidden>
       <p><b id="authEmail"></b> isn't approved yet.</p>
       <p class="authgate__sub">Ask an administrator to add your email to the access list, then reload this page.</p>
@@ -142,8 +146,8 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="src/data.js?v=20261209j"></script>
-<script src="src/terms.js?v=20261209j"></script>
-<script src="src/app.js?v=20261209j"></script>
+<script src="src/data.js?v=20261210a"></script>
+<script src="src/terms.js?v=20261210a"></script>
+<script src="src/app.js?v=20261210a"></script>
 </body>
 </html>

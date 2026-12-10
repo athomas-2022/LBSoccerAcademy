@@ -383,7 +383,7 @@
   function showGate() { var g = $("#authGate"); if (g) g.style.display = "flex"; document.body.classList.remove("is-authed"); }
   function hideGate() { document.body.classList.add("is-authed"); var g = $("#authGate"); if (g) g.style.display = "none"; }
   function showPending(email) {
-    $("#authBtn").hidden = true; $("#authPending").hidden = false;
+    $("#authBtn").hidden = true; $("#authPending").hidden = false; $("#authRememberRow").hidden = true;
     $("#authEmail").textContent = email || AUTH.email || "This account";
     gateMsg("Signed in, but not approved yet.");
   }
@@ -402,6 +402,23 @@
   function keepToken(t) { try { localStorage.setItem(TOKEN_KEY, t); localStorage.removeItem(OUT_KEY); sessionStorage.removeItem(TOKEN_KEY); } catch (e) {} }
   function dropToken() { try { localStorage.removeItem(TOKEN_KEY); sessionStorage.removeItem(TOKEN_KEY); } catch (e) {} }
   function signedOutOnPurpose() { try { return localStorage.getItem(OUT_KEY) === "1"; } catch (e) { return false; } }
+  // "Keep me signed in for 30 days": the box on the sign-in card. When ticked,
+  // the server trades the hour-long Google token for its own 30-day pass
+  // ("lbs1." token), which the rest of this code treats like any other token.
+  var REMEMBER_KEY = "lbsa.remember";
+  function isSessionPass(t) { return String(t || "").indexOf("lbs1.") === 0; }
+  function wantsRemember() { var b = $("#authRemember"); return !!(b && b.checked); }
+  function takeSession(data) {
+    if (!data || !data.session || !isSessionPass(data.session)) return;
+    AUTH.token = data.session; keepToken(data.session); scheduleRefresh();
+  }
+  (function () {
+    var box = $("#authRemember"); if (!box) return;
+    try { box.checked = localStorage.getItem(REMEMBER_KEY) === "1"; } catch (e) {}
+    box.addEventListener("change", function () {
+      try { box.checked ? localStorage.setItem(REMEMBER_KEY, "1") : localStorage.removeItem(REMEMBER_KEY); } catch (e) {}
+    });
+  })();
   function tokenMsLeft(t) { var p = decodeJwt(t); return p && p.exp ? p.exp * 1000 - Date.now() : 0; }
   function initGsi() {
     if (gsiReady) return true;
@@ -484,7 +501,7 @@
     renderSignIn();
   }
   function renderSignIn() {
-    $("#authPending").hidden = true; $("#authBtn").hidden = false;
+    $("#authPending").hidden = true; $("#authBtn").hidden = false; $("#authRememberRow").hidden = false;
     var host = $("#authBtn"); host.innerHTML = "";
     if (!initGsi()) { gateMsg("Loading Google sign-in…"); setTimeout(renderSignIn, 400); return; }
     google.accounts.id.renderButton(host, { theme: "filled_blue", size: "large", text: "signin_with", shape: "pill", width: 260 });
@@ -496,13 +513,19 @@
     var p = decodeJwt(t); AUTH.token = t; AUTH.email = (p && p.email) || ""; AUTH.name = (p && p.name) || AUTH.email;
     keepToken(t);
     // Already in (a quiet refresh): just carry on with the new token, no repaint.
-    if (AUTH.ready) { scheduleRefresh(); return; }
+    if (AUTH.ready) {
+      scheduleRefresh();
+      if (wantsRemember()) apiGet("&check=1&remember=1").then(takeSession).catch(function () {});
+      return;
+    }
     gateMsg("Checking access…"); verifyAccess();
   }
   function verifyAccess() {
-    apiGet("&check=1").then(function (data) {
+    var remember = wantsRemember() && !isSessionPass(AUTH.token);
+    apiGet("&check=1" + (remember ? "&remember=1" : "")).then(function (data) {
       if (data && data.ok && data.approved) {
         AUTH.owner = !!data.owner;
+        takeSession(data);   // swap in the 30-day pass if the server sent one
         // Survives view changes within the tab, clears when the tab closes, so
         // you can never be stranded in preview across sessions.
         if (AUTH.owner) { try { AUTH.preview = sessionStorage.getItem("lbsa.preview") === "1"; } catch (e) {} }
