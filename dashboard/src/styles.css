@@ -551,6 +551,8 @@ table.roster{width:100%;border-collapse:collapse;min-width:640px}
 .res-play{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
 .res-play svg{width:44px;height:44px;color:#fff;background:rgba(10,37,64,.55);border-radius:50%;padding:.6rem;
   box-shadow:0 4px 14px rgba(0,0,0,.35);transition:transform .18s}
+/* designed cards carry their own title: keep the play button out of it */
+.res-thumb--card .res-play{place-items:end;padding:.6rem}
 .res-card:hover .res-play svg{transform:scale(1.08)}
 .res-dur{position:relative;z-index:1;background:rgba(10,37,64,.82);color:#fff;font-size:var(--fs-xs);font-weight:700;
   border-radius:var(--r-sm);padding:.1rem .45rem;letter-spacing:.02em}

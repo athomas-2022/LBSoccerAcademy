@@ -306,7 +306,14 @@
   // Clips we host ourselves (assets/videos/...) are plain MP4s with a poster
   // JPG of the same name beside them.
   function isMp4(u) { return /\.mp4(?:[?#]|$)/i.test(String(u || "")); }
-  function resThumb(r) { var u = r.url || "", y = ytId(u);
+  // Designed cards for our own videos (assets/thumbs/<slug of the title>.jpg).
+  // A library video with one of these titles shows its card; anything else
+  // falls back to the picture YouTube gives it. No players' faces in this
+  // folder: the site is public.
+  var THUMBS = (" 1v1-defending-live-reps 1v1-defending-step-force-body 2v2-defending-pressure-cover-balance back-of-the-net-challenge ball-mastery-1-first-touches ball-mastery-2-both-feet-and-first-moves ball-mastery-3-advanced-ball-work coaching-reminders communication-and-intensity crossbar-challenge game-film-shape-possession-and-transition gate-passing get-academy-alerts goalkeeping-overview grassroot-overview-coaching-k-2 moves-to-teach-scissor-stepover-chop-feint next-xi-overview-coaching-6-8 parents-the-sideline partner-passing-one-cone-both-feet positions-and-the-field receiving-side-on-pressure-on-your-back rising-overview-coaching-3-5 square-passing star-passing start-here-what-to-watch-first eagle-fieldhouse-rules what-the-lb-soccer-academy-is the-standard-six-non-negotiables the-session-shape-four-beats the-tactics-ladder touch-drill-partner-touches ");
+  function thumbSlug(t) { return String(t || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
+  function resThumb(r) { var u = r.url || "", y = ytId(u), s = thumbSlug(r.title);
+    if (r.type === "video" && s && THUMBS.indexOf(" " + s + " ") > -1) return "../assets/thumbs/" + s + ".jpg?v=1";
     if (y) return "https://i.ytimg.com/vi/" + y + "/hqdefault.jpg";
     return isMp4(u) ? u.replace(/\.mp4(?=[?#]|$)/i, ".jpg") : ""; }
   var EWAY_URL = "https://lbsocceracademy.org/#eaglesway";
@@ -1625,7 +1632,7 @@
     var ty = resType(r.type), isVideo = r.type === "video";
     var thumb = resThumb(r), act = isVideo ? "play-resource" : "open-resource";
     var thumbHtml = isVideo
-      ? '<div class="res-thumb' + (thumb ? "" : " res-thumb--plain") + '"' + (thumb ? ' style="background-image:url(\'' + esc(thumb) + '\')"' : "") + '>' +
+      ? '<div class="res-thumb' + (thumb ? (thumb.indexOf("/thumbs/") > -1 ? " res-thumb--card" : "") : " res-thumb--plain") + '"' + (thumb ? ' style="background-image:url(\'' + esc(thumb) + '\')"' : "") + '>' +
           '<span class="res-play"><svg class="ic"><use href="#ic-play"/></svg></span>' +
           '<span class="res-dur">' + (r.duration ? esc(r.duration) : "Video") + '</span></div>'
       : '<div class="res-thumb res-thumb--doc res-thumb--' + esc(r.type) + '"><svg class="ic res-typeic"><use href="#' + ty.icon + '"/></svg>' +
