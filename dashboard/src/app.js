@@ -1918,18 +1918,35 @@
   }
 
   // ---- resources cross-device sync via the Sheet ----
+  // Library reads and writes go to the sheet one at a time, in order. Writes
+  // sent together can overwrite each other's row, and a read that overlaps a
+  // write comes back without it and drops the new piece from this browser.
+  var resQueue = Promise.resolve();
+  function queueRes(job) {
+    resQueue = resQueue.then(function () {
+      // Give up waiting after a minute so one stuck request can't block the rest.
+      return Promise.race([job(), new Promise(function (ok) { setTimeout(ok, 60000); })]);
+    }).catch(function () {});
+    return resQueue;
+  }
   function pushResource(r) {
     if (!SIGNUPS_URL || !r) return;
-    apiPost({ type: "resource", id: r.id, title: r.title, kind: r.type, ages: (r.ages || []).join(","),
-      topics: (r.topics || []).join(","), url: r.url, duration: r.duration, desc: r.desc, note: r.note,
-      category: resCat(r), updated: r.updated })
-      .then(function () { delete r.unsynced; save(); }).catch(function () {});
+    queueRes(function () { return r.unsynced ? sendResource(r) : null; });
   }
-  function pushResourceDelete(r) { if (!SIGNUPS_URL || !r) return; apiPost({ type: "resource-delete", id: r.id }).catch(function () {}); }
+  function sendResource(r) {
+    var sent = r.updated;
+    // The leading apostrophe makes Sheets keep "1:30" as text, not a clock time.
+    var dur = String(r.duration || "").replace(/^'/, "");
+    return apiPost({ type: "resource", id: r.id, title: r.title, kind: r.type, ages: (r.ages || []).join(","),
+      topics: (r.topics || []).join(","), url: r.url, duration: dur ? "'" + dur : "", desc: r.desc, note: r.note,
+      category: resCat(r), updated: r.updated })
+      .then(function () { if (r.updated === sent) { delete r.unsynced; save(); } });
+  }
+  function pushResourceDelete(r) { if (!SIGNUPS_URL || !r) return; queueRes(function () { return apiPost({ type: "resource-delete", id: r.id }); }); }
   function syncResources(quiet) {
     if (!SIGNUPS_URL || (AUTH.enabled && !AUTH.ready)) return;
     state.resources.forEach(function (r) { if (r.unsynced) pushResource(r); });
-    apiGet().then(function (data) {
+    queueRes(function () { return apiGet().then(function (data) {
       if (data && data.error === "auth") { relock("Session expired — sign in again."); return; }
       syncOk("resources");
       if (!data || !data.resources) return;
@@ -1955,7 +1972,7 @@
         .filter(function (r) { return !prune || r.unsynced || inSheet[r.id]; });
       save();
       if (ui.view === "training" || ui.view === "laws") renderView();
-    }).catch(function () { syncFailed("resources"); });
+    }).catch(function () { syncFailed("resources"); }); });
   }
 
   // ================================================================
