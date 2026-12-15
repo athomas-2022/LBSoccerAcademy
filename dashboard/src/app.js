@@ -1646,7 +1646,7 @@
         '<h3 class="res-title">' + esc(r.title) + '</h3>' +
         (r.desc ? '<p class="res-desc">' + esc(r.desc) + '</p>' : "") +
         (topics ? '<div class="res-topics">' + topics + '</div>' : "") +
-        (r.note && /example/i.test(r.note) ? '<p class="res-flag">' + esc(r.note) + '</p>' : "") +
+        (r.note && /^example\b/i.test(r.note) ? '<p class="res-flag">' + esc(r.note) + '</p>' : "") +
         usedHtml +
         '<div class="res-actions">' +
           '<button class="btn btn--primary btn--sm" data-action="' + act + '" data-id="' + r.id + '"><svg class="ic"><use href="#' + (isVideo ? "ic-play" : "ic-link") + '"/></svg>' + (isVideo ? "Watch" : "Open") + '</button>' +
@@ -1818,6 +1818,8 @@
       '<fieldset class="field"><legend>Age groups</legend><div class="res-checks">' + ageBoxes + '</div></fieldset>' +
       '<fieldset class="field"><legend>Topics</legend><div class="res-checks">' + topicBoxes + '</div></fieldset>' +
       '<div class="field"><label for="r-desc">Description <span style="font-weight:500;color:var(--ink-3)">(optional)</span></label><textarea id="r-desc" placeholder="What it covers and how to use it…">' + esc(r.desc || "") + '</textarea></div>' +
+      '<div class="field"><label for="r-note">Coach notes <span style="font-weight:500;color:var(--ink-3)">(optional, one per line)</span></label><textarea id="r-note" rows="5" placeholder="Setup, cues to say, common mistake…">' + esc(r.note || "") + '</textarea>' +
+        '<p class="cast-hint">Shown under the video when a coach watches it.</p></div>' +
       '<div class="drawer__foot">' +
         (r.id ? '<button type="button" class="btn btn--danger" data-action="delete-resource" data-id="' + r.id + '">Delete</button>' : "") +
         '<button type="submit" class="btn btn--primary">' + (r.id ? "Save resource" : "Add resource") + '</button>' +
@@ -1840,7 +1842,7 @@
       var ages = $$('input[name="r-age"]:checked').map(function (c) { return c.value; });
       var topics = $$('input[name="r-topic"]:checked').map(function (c) { return c.value; });
       var data = { title: title, type: type, url: url, duration: $("#r-dur").value.trim(),
-        ages: ages, topics: topics, desc: $("#r-desc").value.trim(), note: (r && r.note) || "",
+        ages: ages, topics: topics, desc: $("#r-desc").value.trim(), note: $("#r-note").value.trim(),
         category: cat, updated: new Date().toISOString(), unsynced: true };
       var rec;
       if (r && r.id) { var idx = state.resources.findIndex(function (x) { return x.id === r.id; });
@@ -1870,6 +1872,14 @@
     toast(added + " " + lib.noun + (added === 1 ? "" : "s") + " added.");
   }
 
+  // Coach notes: the note field, one point per line. Starter and placeholder
+  // rows use the same field as a source label, which isn't a note to coaches.
+  function coachNotes(r) {
+    var n = String((r && r.note) || "").trim();
+    if (!n || /^(starter|black swamp)$/i.test(n) || /^example\b/i.test(n)) return [];
+    return n.split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean);
+  }
+
   // ---- video / resource player ----
   function openPlayer(r) {
     if (!r) return;
@@ -1883,6 +1893,10 @@
     $("#playerFrame").innerHTML = mp4
       ? '<video src="' + esc(r.url) + '" poster="' + esc(resThumb(r)) + '" title="' + esc(r.title || "Video") + '" controls autoplay playsinline preload="metadata"></video>'
       : '<iframe src="' + esc(emb) + '" title="' + esc(r.title || "Video") + '" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+    var notes = coachNotes(r), nb = $("#playerNotes");
+    nb.hidden = !notes.length;
+    nb.innerHTML = notes.length ? '<h3 class="player__notesh">Coach notes</h3><ul>' +
+      notes.map(function (n) { return "<li>" + esc(n) + "</li>"; }).join("") + '</ul>' : "";
     playerLastFocus = document.activeElement;
     var p = $("#player"); p.hidden = false; setModal("player", true);
     // Focus moves now, not on the next frame — it has nothing to do with the
