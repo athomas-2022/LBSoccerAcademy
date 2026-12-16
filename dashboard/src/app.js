@@ -301,7 +301,11 @@
   }
   function ytId(u) { var m = String(u || "").match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|v\/)|youtu\.be\/)([\w-]{6,})/); return m ? m[1] : ""; }
   function vimeoId(u) { var m = String(u || "").match(/vimeo\.com\/(?:video\/)?(\d+)/); return m ? m[1] : ""; }
-  function resEmbed(u) { var y = ytId(u); if (y) return "https://www.youtube-nocookie.com/embed/" + y + "?rel=0&autoplay=1";
+  // YouTube's own controls lay a dark sheet over the picture, so they are off
+  // (controls=0) and wireYt() runs our bar underneath the video instead.
+  function resEmbed(u) { var y = ytId(u); if (y) return "https://www.youtube-nocookie.com/embed/" + y +
+      "?rel=0&autoplay=1&controls=0&fs=0&playsinline=1&iv_load_policy=3&enablejsapi=1" +
+      (/^http/.test(location.origin) ? "&origin=" + encodeURIComponent(location.origin) : "");
     var v = vimeoId(u); if (v) return "https://player.vimeo.com/video/" + v + "?autoplay=1"; return ""; }
   // Clips we host ourselves (assets/videos/...) are plain MP4s with a poster
   // JPG of the same name beside them.
@@ -1888,6 +1892,77 @@
   }
 
   // ---- video / resource player ----
+  var ytApi = null, ytNow = null;   // the API promise; { player, timer } for the open video
+  function loadYtApi() {
+    if (!ytApi) ytApi = new Promise(function (ok, no) {
+      if (window.YT && window.YT.Player) return ok();
+      window.onYouTubeIframeAPIReady = function () { ok(); };
+      var s = document.createElement("script"); s.src = "https://www.youtube.com/iframe_api";
+      s.onerror = function () { ytApi = null; no(); };
+      document.head.appendChild(s);
+    });
+    return ytApi;
+  }
+  function clock(t) { t = Math.max(0, Math.floor(t || 0)); var s = t % 60; return Math.floor(t / 60) + ":" + (s < 10 ? "0" : "") + s; }
+  function stopYt() {
+    if (!ytNow) return;
+    clearInterval(ytNow.timer);
+    ytNow = null;
+    if (document.fullscreenElement) document.exitFullscreen();
+  }
+  // Runs the bar under a YouTube video: play, seek, time, sound, full screen.
+  function wireYt() {
+    var frame = $("#playerFrame iframe"), bar = $("#playerCtl"), seek = $("#pcSeek"), now = { player: null, timer: 0 };
+    var dragging = false;
+    ytNow = now; bar.hidden = false; bar.classList.remove("is-ready");
+    seek.value = 0; seek.style.setProperty("--p", "0%"); $("#pcTime").textContent = "0:00";
+    function live() { return ytNow === now && now.player && now.player.getDuration; }
+    function icon(id, name, label) { var b = $(id); b.setAttribute("aria-label", label); b.title = label; b.querySelector("use").setAttribute("href", name); }
+    // Captions come on by themselves for anyone whose YouTube account or device
+    // asks for them, and for everyone once the video is muted. Dropping the
+    // module is the only reliable off switch, so paint() repeats it.
+    function noCaptions() { try { now.player.unloadModule("captions"); now.player.unloadModule("cc"); } catch (e) {} }
+    function paint() {
+      if (!live()) return;
+      noCaptions();
+      var d = now.player.getDuration() || 0, t = now.player.getCurrentTime() || 0, on = now.player.getPlayerState();
+      if (dragging) t = seek.value / 1000 * d;
+      else seek.value = d ? Math.round(t / d * 1000) : 0;
+      seek.style.setProperty("--p", (d ? t / d * 100 : 0) + "%");
+      seek.setAttribute("aria-valuetext", clock(t) + " of " + clock(d));
+      $("#pcTime").textContent = clock(t) + " / " + clock(d);
+      var going = on === 1 || on === 3;
+      icon("#pcPlay", going ? "#ic-pause" : "#ic-play", going ? "Pause" : "Play");
+      var m = now.player.isMuted();
+      icon("#pcMute", m ? "#ic-muted" : "#ic-sound", m ? "Turn sound on" : "Mute");
+    }
+    $("#pcPlay").onclick = $("#playerFrame").onclick = function () { if (!live()) return; var st = now.player.getPlayerState(); if (st === 1 || st === 3) now.player.pauseVideo(); else now.player.playVideo(); };
+    $("#pcMute").onclick = function () { if (!live()) return; if (now.player.isMuted()) now.player.unMute(); else now.player.mute(); setTimeout(paint, 120); };
+    seek.oninput = function () { dragging = true; if (live()) now.player.seekTo(seek.value / 1000 * now.player.getDuration(), false); paint(); };
+    seek.onchange = function () { if (live()) now.player.seekTo(seek.value / 1000 * now.player.getDuration(), true); dragging = false; };
+    var stage = $("#playerStage"), full = $("#pcFull");
+    full.hidden = !stage.requestFullscreen;
+    full.onclick = function () { if (document.fullscreenElement) document.exitFullscreen(); else stage.requestFullscreen(); };
+    loadYtApi().then(function () {
+      if (ytNow !== now) return;
+      now.player = new window.YT.Player(frame, { events: {
+        onReady: function () { if (ytNow !== now) return; bar.classList.add("is-ready"); noCaptions(); paint(); now.timer = setInterval(paint, 250); },
+        onStateChange: function (e) {
+          if (ytNow !== now) return;
+          // Once it has started, the mouse no longer reaches YouTube: hovering or
+          // tapping would bring the dark sheet back. Our frame takes the click.
+          // Not before, because phones may need that first tap to start it.
+          if (e.data === 1) $("#playerFrame").classList.add("is-shielded");
+          paint();
+        },
+        onApiChange: function () { if (ytNow === now) noCaptions(); }
+      } });
+    }).catch(function () {
+      // No API (blocked network): YouTube's own controls beat no controls.
+      if (ytNow !== now) return;
+      bar.hidden = true; frame.src = frame.src.replace("controls=0&fs=0", "controls=1");
+    });
+  }
   function openPlayer(r) {
     if (!r) return;
     var emb = resEmbed(r.url || ""), mp4 = isMp4(r.url);
@@ -1900,6 +1975,9 @@
     $("#playerFrame").innerHTML = mp4
       ? '<video src="' + esc(r.url) + '" poster="' + esc(resThumb(r)) + '" title="' + esc(r.title || "Video") + '" controls autoplay playsinline preload="metadata"></video>'
       : '<iframe src="' + esc(emb) + '" title="' + esc(r.title || "Video") + '" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+    stopYt(); $("#playerCtl").hidden = true;
+    $("#playerFrame").classList.remove("is-shielded"); $("#playerFrame").onclick = null;
+    if (ytId(r.url)) wireYt();
     var notes = coachNotes(r), nb = $("#playerNotes");
     nb.hidden = !notes.length;
     nb.innerHTML = notes.length ? '<h3 class="player__notesh">Coach notes</h3><ul>' +
@@ -1911,7 +1989,7 @@
     var c = p.querySelector(".player__close"); if (c) c.focus();
     requestAnimationFrame(function () { p.classList.add("is-open"); });
   }
-  function closePlayer() { var p = $("#player"); if (!p || p.hidden) return; p.classList.remove("is-open");
+  function closePlayer() { var p = $("#player"); if (!p || p.hidden) return; p.classList.remove("is-open"); stopYt();
     setTimeout(function () { p.hidden = true; $("#playerFrame").innerHTML = ""; }, 200);
     setModal("player", false);
     if (playerLastFocus && playerLastFocus.focus) playerLastFocus.focus();
